@@ -7,7 +7,9 @@
 - `data.json` — 이야기 목록과 응모 현황.
   - `stories[]` — `{ slot, title, ref, verses[], notes[{h,t}] }`. `epoch`(기준일, 아침 9시 경계)부터 하루에 하나씩 순서대로 돌아갑니다.
   - `entries` — `{ total, upcoming[{ label, org, date }] }`. 아래쪽 응모 현황에 쓰입니다. 날짜가 지난 항목은 화면에서 자동으로 빠지고, 가장 가까운 5건만 보입니다.
-- `assets/room1.jpg` ~ `room8.jpg` — 방 그림. 날짜로 하루에 하나씩 골라, 예수님의 자리와 자세가 매일 바뀝니다.
+- `assets/bg1.jpg` ~ `bg8.jpg` — 빈 방 8개(크림·세이지·블루·로즈·월넛·라벤더·겨울·테라코타). 🎨 방 바꾸기 버튼으로 넘깁니다.
+- `assets/jc1.png` ~ `jc8.png` — 예수님 자세 8가지(투명 PNG). 그림을 누르면 자세만 바뀝니다.
+- `assets/fam_dad.png` `fam_mom.png` `fam_baby.png` — 우리 가족 캐릭터. 👨‍👩‍👧 버튼으로 보이고 숨습니다.
 - `assets/icon.png`, `manifest.webmanifest` — 홈 화면 아이콘·설정.
 
 ## 규칙
