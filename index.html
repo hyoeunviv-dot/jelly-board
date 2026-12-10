@@ -27,7 +27,14 @@
     padding:max(18px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
   }
   .wrap{max-width:640px;margin:0 auto;padding:0 22px}
-  header{text-align:center;padding:14px 0 22px}
+  header{text-align:center;padding:14px 0 22px;position:relative}
+  .refresh{position:absolute;right:2px;bottom:16px;width:34px;height:34px;padding:0;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:transparent;border:1px solid rgba(196,157,90,.35);border-radius:50%;
+    color:#b08a4a;font-size:16px;line-height:1;-webkit-tap-highlight-color:transparent}
+  .refresh:active{background:rgba(196,157,90,.14)}
+  .refresh.spin{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .cross{font-size:22px;color:var(--gold);line-height:1;margin-bottom:10px}
   .brand{font-size:13px;letter-spacing:.22em;color:var(--muted)}
   .date{margin-top:8px;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
@@ -127,6 +134,7 @@
     <div class="cross">✝</div>
     <div class="brand">오늘의 말씀</div>
     <div class="date" id="date"></div>
+    <button class="refresh" id="refresh" aria-label="새로고침">↻</button>
   </header>
 
   <main id="main">
@@ -356,6 +364,11 @@
       scheduleNext();
     }, Math.max(30000, nextChange()));
   }
+
+  document.getElementById('refresh').addEventListener('click', function(){
+    this.classList.add('spin');
+    setTimeout(function(){ location.reload(); }, 120);
+  });
 
   renderRoom();
 
