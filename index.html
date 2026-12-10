@@ -197,7 +197,7 @@
   <main id="main">
     <section class="block room">
       <div class="room-frame" id="room-frame">
-        <img src="assets/bg1.jpg?v=3" alt="성경을 펼친 책상이 있는 방" id="room-img">
+        <img src="assets/bg1.jpg?v=4" alt="성경을 펼친 책상이 있는 방" id="room-img">
         <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
         <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
@@ -448,7 +448,7 @@
     var p = poseIdx === null ? ((dayNumber() % n) + n) % n : poseIdx;
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
-    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=3';
+    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=4';
     var jsrc = 'assets/jc' + (p + 1) + '.png';
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
     if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
@@ -698,13 +698,13 @@
 
   document.getElementById('room-btn').addEventListener('click', function(){
     roomIdx = (currentRoom() + 1) % ROOMS.length;
-    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=3');
+    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=4');
     applyRoom(roomIdx);
   });
 
   window.addEventListener('load', function(){
     for (var i = 1; i <= 8; i++) {
-      (new Image()).src = 'assets/bg' + i + '.jpg?v=3';
+      (new Image()).src = 'assets/bg' + i + '.jpg?v=4';
       (new Image()).src = 'assets/jc' + i + '.png';
     }
   });
