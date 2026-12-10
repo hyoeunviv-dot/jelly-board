@@ -413,13 +413,14 @@
       var el = document.getElementById('fam-' + f[0]);
       if (!el) return;
       var p = famPos[f[0]];
-      if (p && typeof p.l === 'number' && typeof p.b === 'number') {
-        el.style.left = p.l + '%';
-        el.style.bottom = p.b + '%';
-      } else {
-        el.style.left = f[1] + '%';
-        el.style.bottom = (base + f[2]).toFixed(1) + '%';
+      /* 처음 한 번만 기본 자리에서 정하고, 그 뒤로는 방을 바꾸어도 자리를 지킨다 */
+      if (!(p && typeof p.l === 'number' && typeof p.b === 'number')) {
+        p = { l: f[1], b: +(base + f[2]).toFixed(1) };
+        famPos[f[0]] = p;
+        try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
       }
+      el.style.left = p.l + '%';
+      el.style.bottom = p.b + '%';
     });
   }
 
@@ -431,6 +432,8 @@
         jc.style.left = jesusPos.l + '%'; jc.style.bottom = jesusPos.b + '%';
       } else {
         jc.style.left = R.jl + '%'; jc.style.bottom = R.jb + '%';
+        jesusPos = { l: R.jl, b: R.jb };
+        try { localStorage.setItem('jesusPos', JSON.stringify(jesusPos)); } catch (err) {}
       }
     }
     var bg = document.getElementById('room-img');
