@@ -132,7 +132,7 @@
   <main id="main">
     <section class="block room">
       <div class="room-frame">
-        <img src="assets/room.jpg" alt="성경을 펼친 책상과 예수님">
+        <img src="assets/room1.jpg" alt="성경을 펼친 책상과 예수님" id="room-img">
       </div>
     </section>
 
@@ -190,6 +190,20 @@
     return ((days % n) + n) % n;
   }
 
+  function dayNumber(){
+    return Math.round((slotDate() - EPOCH) / DAY);
+  }
+
+  function renderRoom(){
+    var n = 8;
+    var i = ((dayNumber() % n) + n) % n;
+    var src = 'assets/room' + (i + 1) + '.jpg';
+    var img = document.getElementById('room-img');
+    if (img && img.getAttribute('src') !== src) {
+      img.setAttribute('src', src);
+    }
+  }
+
   function nextChange(){
     var now = new Date();
     var nine = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 5, 0);
@@ -243,6 +257,7 @@
     });
 
     document.getElementById('trans').textContent = DATA.translation || '';
+    renderRoom();
     document.getElementById('prayer').textContent = s.prayer || '';
     document.getElementById('prayer-box').style.display = s.prayer ? '' : 'none';
   }
@@ -341,6 +356,8 @@
       scheduleNext();
     }, Math.max(30000, nextChange()));
   }
+
+  renderRoom();
 
   fetch('data.json?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
