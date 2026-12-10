@@ -1,177 +1,316 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7EFE3">
 <meta name="robots" content="noindex, nofollow">
 <title>오늘의 말씀</title>
+<meta name="theme-color" content="#FBF7EF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon.png">
 <style>
   :root{
-    --paper:#F7EFE3; --paper2:#F2E4D2; --ink:#3B3127; --ink-soft:#7A6A58;
-    --gold:#C9A24A; --line:rgba(59,49,39,.12);
+    --paper:#FBF7EF; --card:#FFFDF8; --ink:#3A332B; --ink-soft:#5B5248;
+    --muted:#8C8175; --gold:#B08D57; --gold-soft:#E6D6B8; --line:#EADFCB;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --paper:#1C1915; --paper2:#241F19; --ink:#F0E7DA; --ink-soft:#B4A594;
-           --gold:#D8B76A; --line:rgba(240,231,218,.14); }
+    :root{ --paper:#1C1915; --card:#242019; --ink:#EDE6DA; --ink-soft:#CFC6B7;
+           --muted:#9B9184; --gold:#D2AE74; --gold-soft:#4A3E2C; --line:#3A332A; }
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(120% 60% at 50% -10%, var(--paper2), transparent 60%),
-      var(--paper);
-    color:var(--ink);
-    font-family:"Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR",serif;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-    padding:max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
-    display:flex; justify-content:center;
+    background:var(--paper); color:var(--ink);
+    font-family:'Nanum Myeongjo','Apple SD Gothic Neo','Noto Serif KR',serif;
+    -webkit-font-smoothing:antialiased; line-height:1.75;
+    padding:max(18px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
   }
-  main{width:100%; max-width:560px; margin:0 auto; padding-top:12px}
-  .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:38px}
-  .kicker{font-size:13px; letter-spacing:.28em; color:var(--gold); text-transform:uppercase}
-  .date{font-size:13px; color:var(--ink-soft); letter-spacing:.04em}
-  .cross{display:block; margin:0 auto 26px; width:26px; height:34px; opacity:.85}
-  blockquote{
-    margin:0; font-size:clamp(25px, 6.4vw, 33px); line-height:1.85;
-    letter-spacing:-.01em; word-break:keep-all; text-align:center;
-    min-height:6em;
-  }
-  .ref{
-    margin-top:24px; text-align:center; font-size:15px;
-    color:var(--ink-soft); letter-spacing:.06em;
-  }
-  .ref::before{content:""; display:block; width:34px; height:1px; background:var(--line); margin:0 auto 16px}
-  .actions{display:flex; justify-content:center; margin:30px 0 8px}
-  button{
-    font:inherit; font-size:14px; color:var(--ink-soft); background:transparent;
-    border:1px solid var(--line); border-radius:999px; padding:9px 20px;
-    cursor:pointer; transition:.2s;
-  }
-  button:hover{border-color:var(--gold); color:var(--ink)}
-  button.done{border-color:var(--gold); color:var(--gold)}
-  figure{margin:42px 0 0; padding:0; position:relative}
-  figure img{
-    display:block; width:100%; height:auto; border-radius:22px;
-    box-shadow:0 18px 40px -24px rgba(59,49,39,.45);
-    transition:transform .5s ease;
-  }
-  figure img:active{transform:scale(.985)}
-  .note{
-    margin:18px 0 0; text-align:center; font-size:12px;
-    color:var(--ink-soft); letter-spacing:.03em; line-height:1.8;
-  }
-  .fade{animation:fade .5s ease both}
-  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
-  .err{color:var(--ink-soft); font-size:15px; line-height:1.9}
+  .wrap{max-width:640px;margin:0 auto;padding:0 22px}
+  header{text-align:center;padding:14px 0 22px}
+  .cross{font-size:22px;color:var(--gold);line-height:1;margin-bottom:10px}
+  .brand{font-size:13px;letter-spacing:.22em;color:var(--muted)}
+  .date{margin-top:8px;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+
+  .story{text-align:center;padding:4px 0 6px}
+  .story h1{font-size:19px;font-weight:600;letter-spacing:-.2px;margin:14px 0 6px;line-height:1.5}
+  .ref{font-size:12.5px;color:var(--gold);letter-spacing:.05em;margin:0 0 22px}
+  .verses{text-align:left;font-size:17px;line-height:2.02;color:var(--ink);
+          letter-spacing:-.15px;word-break:keep-all}
+  .verses p{margin:0 0 6px;padding-left:22px;text-indent:-22px}
+  .verses .n{display:inline-block;width:22px;text-indent:0;font-size:11px;
+             color:var(--gold);vertical-align:2px;letter-spacing:0}
+
+  .copy{margin:22px auto 4px;display:block;background:transparent;border:1px solid var(--gold-soft);
+        color:var(--gold);border-radius:999px;padding:9px 20px;font:inherit;font-size:12.5px;
+        letter-spacing:.03em;cursor:pointer}
+  .copy:active{background:var(--gold-soft)}
+  .hint{text-align:center;font-size:11.5px;color:var(--muted);height:16px;margin-top:8px}
+
+  section.block{margin-top:34px}
+  .divider{height:1px;background:var(--line);margin:30px 0 0}
+  .label{display:flex;align-items:center;gap:10px;margin:0 0 16px;
+         font-size:12px;letter-spacing:.2em;color:var(--muted)}
+  .label:after{content:'';flex:1;height:1px;background:var(--line)}
+
+  .notes ul{list-style:none;margin:0;padding:0}
+  .notes li{margin:0 0 16px;padding:0 0 0 14px;border-left:2px solid var(--gold-soft)}
+  .notes h3{margin:0 0 3px;font-size:12px;color:var(--gold);letter-spacing:.08em;font-weight:600}
+  .notes p{margin:0;font-size:14px;line-height:1.85;color:var(--ink-soft);
+           letter-spacing:-.1px;word-break:keep-all}
+
+  .room img{width:100%;border-radius:16px;display:block;box-shadow:0 8px 24px rgba(120,95,60,.10)}
+
+  .entries .total{display:flex;align-items:baseline;gap:8px;justify-content:center;
+                  background:var(--card);border:1px solid var(--line);border-radius:16px;
+                  padding:16px 18px;margin-bottom:12px}
+  .entries .total b{font-size:26px;color:var(--gold);font-weight:600;letter-spacing:-.5px}
+  .entries .total span{font-size:13px;color:var(--ink-soft)}
+  .entries ul{list-style:none;margin:0;padding:0;background:var(--card);
+              border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .entries li{display:flex;align-items:center;gap:10px;padding:12px 16px;
+              border-top:1px solid var(--line);font-size:13px}
+  .entries li:first-child{border-top:0}
+  .entries .org{color:var(--ink);letter-spacing:-.1px;flex:1;min-width:0;
+                overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .entries .org small{display:block;color:var(--muted);font-size:11.5px;letter-spacing:0}
+  .entries .dday{flex:none;font-size:11.5px;color:var(--gold);border:1px solid var(--gold-soft);
+                 border-radius:999px;padding:2px 9px;letter-spacing:.02em}
+  .entries .dday.soon{background:var(--gold-soft);color:var(--ink);border-color:transparent}
+  .entries .empty{padding:16px;font-size:13px;color:var(--muted);text-align:center}
+
+  footer{margin-top:34px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.9}
+  footer .trans{display:block;opacity:.85}
+  .err{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<main>
-  <div class="top">
-    <div class="kicker">오늘의 말씀</div>
+<div class="wrap">
+  <header>
+    <div class="cross">✝</div>
+    <div class="brand">오늘의 말씀</div>
     <div class="date" id="date"></div>
-  </div>
+  </header>
 
-  <svg class="cross" viewBox="0 0 26 34" fill="none" aria-hidden="true">
-    <rect x="10.5" y="0" width="5" height="34" rx="2.5" fill="#C9A24A"/>
-    <rect x="0" y="9" width="26" height="5" rx="2.5" fill="#C9A24A"/>
-  </svg>
+  <main id="main">
+    <section class="story">
+      <h1 id="title">불러오는 중…</h1>
+      <p class="ref" id="ref"></p>
+      <div class="verses" id="verses"></div>
+      <button class="copy" id="copy">말씀 복사하기</button>
+      <div class="hint" id="hint"></div>
+    </section>
 
-  <blockquote id="verse">말씀을 불러오는 중…</blockquote>
-  <div class="ref" id="ref"></div>
+    <div class="divider"></div>
+    <section class="block notes">
+      <div class="label">해설</div>
+      <ul id="notes"></ul>
+    </section>
 
-  <div class="actions"><button id="copy" type="button">말씀 복사하기</button></div>
+    <div class="divider"></div>
+    <section class="block room">
+      <img src="assets/room.jpg" alt="성경을 펼친 책상과 예수님">
+    </section>
 
-  <figure>
-    <img src="assets/room.jpg" alt="아침 햇살이 드는 방, 책상 위에 펼쳐진 성경과 미소 짓는 예수님" loading="lazy">
-  </figure>
+    <div class="divider"></div>
+    <section class="block entries">
+      <div class="label">응모 현황</div>
+      <div class="total"><b id="total">–</b><span>건 응모했어요</span></div>
+      <ul id="upcoming"></ul>
+    </section>
 
-  <p class="note">매일 아침 9시에 새 말씀으로 바뀝니다<br>개역한글</p>
-</main>
+    <footer>
+      <span>매일 아침 9시에 새 말씀으로 바뀝니다.</span>
+      <span class="trans" id="trans"></span>
+    </footer>
+  </main>
+</div>
 
 <script>
 (function(){
-  var EPOCH = new Date(2026, 11, 10);     // 2026-12-10, 인덱스 기준일
-  var HOUR = 9;                          // 이 시각에 새 말씀으로 바뀜
+  var EPOCH = new Date(2026, 11, 10);   // 2026-12-10, 인덱스 기준일
+  var DAY = 86400000;
+  var DATA = null, CURRENT = null;
 
-  var $ = function(s){ return document.querySelector(s); };
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+  function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 
-  function slotDate(now){
-    var s = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (now.getHours() < HOUR) s.setDate(s.getDate() - 1);
-    return s;
-  }
-  function dayDiff(a, b){
-    var A = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
-    var B = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
-    return Math.round((A - B) / 86400000);
-  }
-  function prettyDate(d){
-    try{
-      return new Intl.DateTimeFormat('ko-KR',{month:'long', day:'numeric', weekday:'long'}).format(d);
-    }catch(e){
-      return (d.getMonth()+1) + '월 ' + d.getDate() + '일';
-    }
-  }
-  function todaySlot(){
+  function slotDate(){
     var now = new Date();
-    var slot = slotDate(now);
-    return { now: now, slot: slot };
+    var nine = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0, 0);
+    var d = now < nine ? new Date(now.getTime() - DAY) : now;
+    return midnight(d);
   }
 
-  var state = { text:'', ref:'' };
-
-  function render(list){
-    var t = todaySlot();
-    $('#date').textContent = prettyDate(t.slot);
-    var idx = ((dayDiff(t.slot, EPOCH) % list.length) + list.length) % list.length;
-    var v = list[idx];
-    state.text = v.text; state.ref = v.ref;
-    var q = $('#verse'), r = $('#ref');
-    q.classList.remove('fade'); void q.offsetWidth;
-    q.classList.add('fade'); q.textContent = v.text;
-    r.textContent = v.ref;
+  function storyIndex(n){
+    var days = Math.round((slotDate() - EPOCH) / DAY);
+    return ((days % n) + n) % n;
   }
 
-  fetch('data.json?v=' + Date.now(), {cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
-    .then(function(d){
-      var list = (d && d.verses) || [];
-      if (!list.length) throw new Error('empty');
-      render(list);
+  function nextChange(){
+    var now = new Date();
+    var nine = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 5, 0);
+    if (now >= nine) nine = new Date(nine.getTime() + DAY);
+    return nine - now;
+  }
 
-      // 9시가 지나면 자동으로 새 말씀으로 (앱을 켜 둔 채여도)
-      var t = todaySlot();
-      var next = new Date(t.now.getFullYear(), t.now.getMonth(), t.now.getDate(), HOUR, 0, 5);
-      if (next <= t.now) next.setDate(next.getDate() + 1);
-      setTimeout(function(){ render(list); }, Math.max(1000, next - t.now));
-    })
-    .catch(function(){
-      $('#verse').innerHTML = '<span class="err">말씀을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</span>';
-      $('#ref').textContent = '';
+  var WEEKS = ['일','월','화','수','목','금','토'];
+
+  function renderDate(){
+    var d = new Date();
+    document.getElementById('date').textContent =
+      (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEKS[d.getDay()] + '요일';
+  }
+
+  function renderStory(){
+    if (!DATA || !DATA.stories || !DATA.stories.length) return;
+    var s = DATA.stories[storyIndex(DATA.stories.length)];
+    CURRENT = s;
+    document.getElementById('title').textContent = s.title;
+    document.getElementById('ref').textContent = s.ref;
+
+    var box = document.getElementById('verses');
+    box.innerHTML = '';
+    s.verses.forEach(function(line){
+      var m = /^(\d+)\s+([\s\S]*)$/.exec(line);
+      var p = document.createElement('p');
+      if (m) {
+        var n = document.createElement('span');
+        n.className = 'n';
+        n.textContent = m[1];
+        p.appendChild(n);
+        p.appendChild(document.createTextNode(m[2]));
+      } else {
+        p.textContent = line;
+      }
+      box.appendChild(p);
     });
 
-  $('#copy').addEventListener('click', function(){
-    var btn = this;
-    var payload = state.text + '\n— ' + state.ref;
-    var done = function(){
-      btn.textContent = '복사했어요 ✓'; btn.classList.add('done');
-      setTimeout(function(){ btn.textContent = '말씀 복사하기'; btn.classList.remove('done'); }, 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(payload).then(done, function(){ fallback(); });
-    } else { fallback(); }
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = payload; document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); done(); }catch(e){}
-      document.body.removeChild(ta);
+    var ul = document.getElementById('notes');
+    ul.innerHTML = '';
+    (s.notes || []).forEach(function(note){
+      var li = document.createElement('li');
+      var h = document.createElement('h3');
+      h.textContent = note.h;
+      var p = document.createElement('p');
+      p.textContent = note.t;
+      li.appendChild(h);
+      li.appendChild(p);
+      ul.appendChild(li);
+    });
+
+    document.getElementById('trans').textContent = DATA.translation || '';
+  }
+
+  function dday(dateStr){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+    if (!m) return null;
+    var target = new Date(+m[1], +m[2]-1, +m[3]);
+    var today = midnight(new Date());
+    var diff = Math.round((target - today) / DAY);
+    if (diff < 0) return { past:true };
+    if (diff === 0) return { text:'오늘' };
+    return { text:'D-' + diff, days:diff };
+  }
+
+  function labelFor(dateStr){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+    if (!m) return '일정 미정';
+    return (+m[2]) + '월 ' + (+m[3]) + '일';
+  }
+
+  function renderEntries(){
+    var e = (DATA && DATA.entries) || {};
+    document.getElementById('total').textContent = (e.total == null) ? '–' : e.total;
+
+    var ul = document.getElementById('upcoming');
+    ul.innerHTML = '';
+    var rows = [];
+    (e.upcoming || []).forEach(function(it){
+      var d = dday(it.date);
+      if (d && d.past) return;
+      rows.push({ it:it, d:d });
+    });
+    rows.sort(function(a, b){
+      var da = a.d && a.d.days != null ? a.d.days : (a.it.date ? 100000 : 200000);
+      var db = b.d && b.d.days != null ? b.d.days : (b.it.date ? 100000 : 200000);
+      return da - db;
+    });
+    rows = rows.slice(0, 5);
+
+    if (!rows.length) {
+      var li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '발표를 기다리는 응모가 없어요.';
+      ul.appendChild(li);
+      return;
+    }
+
+    rows.forEach(function(r){
+      var li = document.createElement('li');
+      var org = document.createElement('div');
+      org.className = 'org';
+      org.appendChild(document.createTextNode(r.it.org));
+      var small = document.createElement('small');
+      small.textContent = r.it.label + ' · ' + labelFor(r.it.date);
+      org.appendChild(small);
+      li.appendChild(org);
+
+      var badge = document.createElement('span');
+      badge.className = 'dday' + (r.d && r.d.days != null && r.d.days <= 3 ? ' soon' : '');
+      badge.textContent = r.d ? (r.d.text || '곧') : '미정';
+      li.appendChild(badge);
+      ul.appendChild(li);
+    });
+  }
+
+  function copyText(){
+    if (!CURRENT) return '';
+    var s = CURRENT;
+    var body = s.verses.map(function(v){ return v; }).join('\n');
+    return s.title + '\n' + s.ref + '\n\n' + body + '\n\n— ' + (DATA.translation || '');
+  }
+
+  function flash(msg){
+    var h = document.getElementById('hint');
+    h.textContent = msg;
+    setTimeout(function(){ h.textContent = ''; }, 1800);
+  }
+
+  document.getElementById('copy').addEventListener('click', function(){
+    var text = copyText();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ flash('복사했어요'); },
+        function(){ flash('복사가 안 됐어요. 길게 눌러 복사해 주세요'); });
+    } else {
+      flash('길게 눌러 복사해 주세요');
     }
   });
+
+  function scheduleNext(){
+    setTimeout(function(){
+      renderDate();
+      renderStory();
+      renderEntries();
+      scheduleNext();
+    }, Math.max(30000, nextChange()));
+  }
+
+  fetch('data.json?t=' + Date.now(), { cache:'no-store' })
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(d){
+      DATA = d;
+      renderDate();
+      renderStory();
+      renderEntries();
+      scheduleNext();
+    })
+    .catch(function(){
+      document.getElementById('title').textContent = '말씀을 불러오지 못했어요';
+      document.getElementById('ref').textContent = '잠시 뒤 새로고침해 주세요';
+      renderDate();
+    });
 })();
 </script>
 </body>
