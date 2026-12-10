@@ -46,6 +46,7 @@
     0%,100%{transform:translateX(-50%) rotate(-1.1deg) translateY(0)}
     50%{transform:translateX(-50%) rotate(1.1deg) translateY(-3px)}}
   .room-frame.calm #room-img{animation:none}
+  .room-frame.flat:before,.room-frame.flat:after{display:none}
   .room-frame.calm:before,.room-frame.calm:after{animation:none}
   .drag-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
     background:rgba(28,22,16,.62);color:#fff;font-size:11.5px;letter-spacing:-.1px;
@@ -106,7 +107,7 @@
                   animation:breathe 7s ease-in-out infinite alternate;
                   transition:opacity .22s ease}
   .jesus{position:absolute;left:60%;bottom:20.5%;height:38%;width:auto;z-index:2;
-    transform:translateX(-50%);cursor:pointer;transition:opacity .2s ease;
+    transform:translateX(-50%);cursor:pointer;transition:opacity .2s ease;touch-action:none;-webkit-user-select:none;user-select:none;
     filter:drop-shadow(0 3px 4px rgba(90,60,30,.22));
     animation:jesusBob 5.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
   @keyframes jesusBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-2.5px)}}
@@ -196,7 +197,7 @@
   <main id="main">
     <section class="block room">
       <div class="room-frame" id="room-frame">
-        <img src="assets/bg1.jpg" alt="성경을 펼친 책상이 있는 방" id="room-img">
+        <img src="assets/bg1.jpg?v=2" alt="성경을 펼친 책상이 있는 방" id="room-img">
         <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
         <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
@@ -277,10 +278,67 @@
   var FAM = [['dad',26,1.4],['mom',13,0.8],['baby',37,0.2]];
   var famPos = {};
   try { famPos = JSON.parse(localStorage.getItem('famPos') || '{}') || {}; } catch (err) { famPos = {}; }
+  var jesusPos = null;
+  try { jesusPos = JSON.parse(localStorage.getItem('jesusPos') || 'null'); } catch (err) { jesusPos = null; }
 
   var FAM_BASE_H = {dad:30, mom:27, baby:18};
   var FAM_ROW_H  = {dad:170, mom:158, baby:112};
   var FAM_FIT    = {dad:[1,1,1,.82], mom:[1,1,1,1], baby:[1,1,.72,1]};
+
+  /* 캐릭터별 확대·축소 (핀치) */
+  var ZOOM = {jesus:1, dad:1, mom:1, baby:1};
+  var ZMIN = 0.5, ZMAX = 2.2;
+  try {
+    var zs = JSON.parse(localStorage.getItem('famZoom') || '{}') || {};
+    ['jesus','dad','mom','baby'].forEach(function(k){
+      if (typeof zs[k] === 'number') ZOOM[k] = Math.min(ZMAX, Math.max(ZMIN, zs[k]));
+    });
+  } catch (err) {}
+  function saveZoom(){ try { localStorage.setItem('famZoom', JSON.stringify(ZOOM)); } catch (err) {} }
+  function applyJesusZoom(){
+    var el = document.getElementById('jesus-img');
+    if (el) el.style.height = (38 * ZOOM.jesus).toFixed(1) + '%';
+  }
+  function bindPinch(el, key){
+    if (!el) return;
+    var pts = {}, d0 = 0, z0 = 1, pinching = false;
+    function dist(){
+      var ids = Object.keys(pts);
+      if (ids.length < 2) return 0;
+      var a = pts[ids[0]], b = pts[ids[1]];
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return Math.sqrt(dx*dx + dy*dy);
+    }
+    el.addEventListener('pointerdown', function(e){
+      pts[e.pointerId] = { x:e.clientX, y:e.clientY };
+      if (Object.keys(pts).length === 2) {
+        pinching = true; el.__pinch = true; el.__pz = Date.now(); d0 = dist(); z0 = ZOOM[key] || 1;
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      }
+    }, { passive:false });
+    el.addEventListener('pointermove', function(e){
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x:e.clientX, y:e.clientY };
+      if (pinching) {
+        var d = dist();
+        if (d0 > 0) {
+          ZOOM[key] = Math.min(ZMAX, Math.max(ZMIN, z0 * d / d0));
+          if (key === 'jesus') applyJesusZoom(); else renderFam();
+        }
+        e.preventDefault();
+      }
+    }, { passive:false });
+    function up(e){
+      delete pts[e.pointerId];
+      if (Object.keys(pts).length < 2 && pinching) {
+        pinching = false; el.__pinch = false; el.__pz = Date.now(); saveZoom();
+      }
+    }
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', up);
+  }
   var FAMPOSE = {dad:0, mom:0, baby:0};
   try {
     var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
@@ -322,14 +380,19 @@
       var a = document.getElementById('fam-' + k);
       if (a) {
         if (a.getAttribute('src') !== famSrc(k)) a.setAttribute('src', famSrc(k));
-        a.style.height = (FAM_BASE_H[k] * fit).toFixed(1) + '%';
+        a.style.height = (FAM_BASE_H[k] * fit * ZOOM[k]).toFixed(1) + '%';
       }
       var b = document.getElementById('frow-' + k);
       if (b) {
         if (b.getAttribute('src') !== famSrc(k)) b.setAttribute('src', famSrc(k));
-        b.style.height = Math.round(FAM_ROW_H[k] * fit) + 'px';
+        b.style.height = Math.round(FAM_ROW_H[k] * fit * ZOOM[k]) + 'px';
       }
     });
+    var row = document.getElementById('family-row');
+    if (row && row.classList.contains('on')) {
+      row.style.height = Math.round(Math.max(180,
+        FAM_ROW_H.dad * ZOOM.dad, FAM_ROW_H.mom * ZOOM.mom, FAM_ROW_H.baby * ZOOM.baby)) + 'px';
+    }
   }
 
   function cycleFam(k){
@@ -363,9 +426,17 @@
   function applyRoom(r){
     var R = ROOMS[r] || ROOMS[0];
     var jc = document.getElementById('jesus-img');
-    if (jc) { jc.style.left = R.jl + '%'; jc.style.bottom = R.jb + '%'; }
+    if (jc) {
+      if (jesusPos && typeof jesusPos.l === 'number' && typeof jesusPos.b === 'number') {
+        jc.style.left = jesusPos.l + '%'; jc.style.bottom = jesusPos.b + '%';
+      } else {
+        jc.style.left = R.jl + '%'; jc.style.bottom = R.jb + '%';
+      }
+    }
     var bg = document.getElementById('room-img');
     if (bg) bg.alt = R.name + ' 배경';
+    var frame = document.getElementById('room-frame');
+    if (frame) frame.classList.toggle('flat', r === 6 || r === 7);
     var btn = document.getElementById('room-btn');
     if (btn) btn.textContent = '🎨 ' + R.name;
     placeFamily(R.jb);
@@ -377,7 +448,7 @@
     var p = poseIdx === null ? ((dayNumber() % n) + n) % n : poseIdx;
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
-    var bsrc = 'assets/bg' + (r + 1) + '.jpg';
+    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=2';
     var jsrc = 'assets/jc' + (p + 1) + '.png';
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
     if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
@@ -576,8 +647,48 @@
   }
 
   document.getElementById('jesus-img').addEventListener('click', function(e){
+    if (Date.now() - (this.__pz || 0) < 350) return;
+    if (this.__moved) { this.__moved = false; return; }
     changePose(e.clientX, e.clientY);
   });
+
+  (function makeJesusDraggable(){
+    var el = document.getElementById('jesus-img');
+    var frame = document.getElementById('room-frame');
+    if (!el || !frame) return;
+    var grab = null, moved = false, start = null;
+    el.addEventListener('pointerdown', function(e){
+      if (el.__pinch) return;
+      var fr = frame.getBoundingClientRect();
+      var er = el.getBoundingClientRect();
+      grab = { dx: e.clientX - (er.left + er.width / 2), dy: e.clientY - er.bottom, fr: fr };
+      moved = false; start = [e.clientX, e.clientY]; el.__moved = false;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener('pointermove', function(e){
+      if (!grab || el.__pinch) return;
+      if (start && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 5) { moved = true; el.__moved = true; }
+      if (!moved) return;
+      var fr = grab.fr;
+      var l = ((e.clientX - grab.dx) - fr.left) / fr.width * 100;
+      var b = (fr.bottom - (e.clientY - grab.dy)) / fr.height * 100;
+      l = Math.max(6, Math.min(94, l));
+      b = Math.max(0, Math.min(78, b));
+      el.style.left = l.toFixed(1) + '%';
+      el.style.bottom = b.toFixed(1) + '%';
+      e.preventDefault();
+    });
+    function end(){
+      if (!grab) return;
+      grab = null;
+      if (moved) {
+        jesusPos = { l: parseFloat(el.style.left), b: parseFloat(el.style.bottom) };
+        try { localStorage.setItem('jesusPos', JSON.stringify(jesusPos)); } catch (err) {}
+      }
+    }
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  })();
 
   document.getElementById('pose-btn').addEventListener('click', function(){
     var jc = document.getElementById('jesus-img');
@@ -587,13 +698,13 @@
 
   document.getElementById('room-btn').addEventListener('click', function(){
     roomIdx = (currentRoom() + 1) % ROOMS.length;
-    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg');
+    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=2');
     applyRoom(roomIdx);
   });
 
   window.addEventListener('load', function(){
     for (var i = 1; i <= 8; i++) {
-      (new Image()).src = 'assets/bg' + i + '.jpg';
+      (new Image()).src = 'assets/bg' + i + '.jpg?v=2';
       (new Image()).src = 'assets/jc' + i + '.png';
     }
   });
@@ -615,7 +726,7 @@
       if (el) el.classList.toggle('hidden', !on);
     });
     var row = document.getElementById('family-row');
-    if (row) row.classList.toggle('on', on);
+    if (row) { row.classList.toggle('on', on); if (!on) row.style.height = ''; else renderFam(); }
     var btn = document.getElementById('family-btn');
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
     btn.innerHTML = on ? '👨‍👩‍👧 가족 숨기기' : '👨‍👩‍👧 우리 가족';
@@ -633,6 +744,7 @@
       if (!el) return;
       var grab = null, moved = false, start = null, frame = document.getElementById('room-frame');
       el.addEventListener('pointerdown', function(e){
+        if (el.__pinch) return;
         var fr = frame.getBoundingClientRect();
         var er = el.getBoundingClientRect();
         grab = { dx: e.clientX - (er.left + er.width / 2), dy: e.clientY - er.bottom, fr: fr };
@@ -643,7 +755,7 @@
         e.preventDefault();
       });
       el.addEventListener('pointermove', function(e){
-        if (!grab) return;
+        if (!grab || el.__pinch) return;
         if (start && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 5) moved = true;
         var fr = grab.fr;
         var l = ((e.clientX - grab.dx) - fr.left) / fr.width * 100;
@@ -659,10 +771,11 @@
         grab = null; moved = false;
         el.classList.remove('dragging');
         frame.classList.remove('calm');
+        if (el.__pinch) return;
         if (wasMoved) {
           famPos[f[0]] = { l: parseFloat(el.style.left) || 26, b: parseFloat(el.style.bottom) || 20 };
           try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
-        } else {
+        } else if (Date.now() - (el.__pz || 0) > 350) {
           cycleFam(f[0]);
         }
       }
@@ -683,6 +796,12 @@
   renderFam();
 
   renderRoom();
+
+  applyJesusZoom();
+  bindPinch(document.getElementById('jesus-img'), 'jesus');
+  bindPinch(document.getElementById('fam-dad'), 'dad');
+  bindPinch(document.getElementById('fam-mom'), 'mom');
+  bindPinch(document.getElementById('fam-baby'), 'baby');
 
   fetch('data.json?t=' + Date.now(), { cache:'no-store' })
     .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
