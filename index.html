@@ -28,6 +28,21 @@
   }
   .wrap{max-width:640px;margin:0 auto;padding:0 22px}
   header{text-align:center;padding:14px 0 22px;position:relative}
+  .family-btn{display:flex;align-items:center;gap:6px;margin:14px auto 6px;padding:8px 16px;
+    background:rgba(255,252,246,.92);border:1px solid rgba(196,157,90,.38);border-radius:999px;
+    color:#8a6a3c;font-size:13px;letter-spacing:-.1px;cursor:pointer;
+    box-shadow:0 2px 10px rgba(120,90,50,.10);-webkit-tap-highlight-color:transparent}
+  .family-btn:active{transform:scale(.97)}
+  .family-row{display:flex;align-items:flex-end;justify-content:center;gap:4px;position:relative;
+    height:0;opacity:0;overflow:hidden;transition:height .35s ease,opacity .3s ease}
+  .family-row:before{content:'';position:absolute;bottom:2px;left:14%;right:14%;height:16px;
+    background:radial-gradient(ellipse at center, rgba(120,90,50,.20), rgba(120,90,50,0) 70%)}
+  .family-row.on{height:176px;opacity:1;margin-top:12px}
+  .family-row img{display:block;transform-origin:50% 100%}
+  .family-row .f-dad{height:168px;animation:sway 6s ease-in-out infinite}
+  .family-row .f-mom{height:157px;animation:sway 6.8s ease-in-out infinite .6s}
+  .family-row .f-baby{height:112px;animation:sway 4.6s ease-in-out infinite .2s}
+  @keyframes sway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-3px)}}
   .refresh{position:absolute;right:2px;bottom:16px;width:34px;height:34px;padding:0;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
     background:transparent;border:1px solid rgba(196,157,90,.35);border-radius:50%;
@@ -155,6 +170,12 @@
         <img src="assets/room1.jpg" alt="성경을 펼친 책상과 예수님" id="room-img">
         <div class="pose-hit" id="pose-hit" role="button" aria-label="예수님 자세 바꾸기"></div>
       </div>
+      <div class="family-row" id="family-row">
+        <img class="f-dad" src="assets/fam_dad.png" alt="아빠">
+        <img class="f-mom" src="assets/fam_mom.png" alt="엄마">
+        <img class="f-baby" src="assets/fam_baby.png" alt="아기">
+      </div>
+      <button class="family-btn" id="family-btn" aria-expanded="false">👨‍👩‍👧 우리 가족</button>
     </section>
 
     <section class="story">
@@ -435,6 +456,18 @@
   window.addEventListener('load', function(){
     for (var i = 1; i <= 8; i++) { (new Image()).src = 'assets/room' + i + '.jpg'; }
   });
+
+  document.getElementById('family-btn').addEventListener('click', function(){
+    var row = document.getElementById('family-row');
+    var on = row.classList.toggle('on');
+    this.setAttribute('aria-expanded', on ? 'true' : 'false');
+    this.innerHTML = on ? '👨‍👩‍👧 가족 숨기기' : '👨‍👩‍👧 우리 가족';
+    try { localStorage.setItem('familyOn', on ? '1' : '0'); } catch (err) {}
+  });
+
+  try {
+    if (localStorage.getItem('familyOn') === '1') { document.getElementById('family-btn').click(); }
+  } catch (err) {}
 
   renderRoom();
 
