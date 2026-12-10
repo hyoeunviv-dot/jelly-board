@@ -79,9 +79,13 @@
               box-shadow:0 8px 24px rgba(120,95,60,.10);will-change:transform}
   .room-frame img{width:100%;display:block;transform-origin:50% 62%;
                   animation:breathe 7s ease-in-out infinite alternate;
-                  transition:opacity .22s ease;cursor:pointer}
+                  transition:opacity .22s ease}
+  .pose-hit{position:absolute;cursor:pointer;border-radius:50%;z-index:2;
+    background:radial-gradient(closest-side, rgba(255,214,140,.30), rgba(255,214,140,0) 78%);
+    animation:hitGlow 4.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
   .room-frame .sparkle{position:absolute;pointer-events:none;font-size:20px;
     transform:translate(-50%,-50%) scale(.6);animation:sparkle .75s ease-out forwards}
+  @keyframes hitGlow{0%,100%{opacity:.4}50%{opacity:1}}
   @keyframes sparkle{
     0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
     35%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}
@@ -149,6 +153,7 @@
     <section class="block room">
       <div class="room-frame">
         <img src="assets/room1.jpg" alt="성경을 펼친 책상과 예수님" id="room-img">
+        <div class="pose-hit" id="pose-hit" role="button" aria-label="예수님 자세 바꾸기"></div>
       </div>
     </section>
 
@@ -188,6 +193,17 @@
 (function(){
   var EPOCH = new Date(2026, 11, 10);   // 2026-12-10, 인덱스 기준일
   var DAY = 86400000;
+  var HOTSPOTS = [
+    [46, 44, 22, 38],
+    [31, 48, 17, 35],
+    [20, 24, 15, 30],
+    [76, 31, 19, 51],
+    [54, 18, 16, 37],
+    [53, 34, 19, 51],
+    [44, 36, 28, 46],
+    [49, 41, 22, 43]
+  ];
+
   var DATA = null, CURRENT = null, roomOverride = null;
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -210,6 +226,15 @@
     return Math.round((slotDate() - EPOCH) / DAY);
   }
 
+  function setHit(i){
+    var el = document.getElementById('pose-hit');
+    var b = HOTSPOTS[i] || HOTSPOTS[0];
+    el.style.left = b[0] + '%';
+    el.style.top = b[1] + '%';
+    el.style.width = b[2] + '%';
+    el.style.height = b[3] + '%';
+  }
+
   function renderRoom(){
     var n = 8;
     var i = roomOverride === null ? ((dayNumber() % n) + n) % n : roomOverride;
@@ -218,11 +243,13 @@
     if (img && img.getAttribute('src') !== src) {
       img.setAttribute('src', src);
     }
+    setHit(i);
   }
 
-  function swapRoom(src){
+  function swapRoom(src, i){
     var img = document.getElementById('room-img');
     if (!img) return;
+    setHit(i);
     img.style.opacity = '0';
     setTimeout(function(){
       img.onload = function(){ img.style.opacity = '1'; };
@@ -389,11 +416,11 @@
     setTimeout(function(){ location.reload(); }, 120);
   });
 
-  document.getElementById('room-img').addEventListener('click', function(e){
+  document.getElementById('pose-hit').addEventListener('click', function(e){
     var n = 8;
     var cur = roomOverride === null ? ((dayNumber() % n) + n) % n : roomOverride;
     roomOverride = (cur + 1) % n;
-    swapRoom('assets/room' + (roomOverride + 1) + '.jpg');
+    swapRoom('assets/room' + (roomOverride + 1) + '.jpg', roomOverride);
     var frame = document.querySelector('.room-frame');
     var r = frame.getBoundingClientRect();
     var s = document.createElement('span');
