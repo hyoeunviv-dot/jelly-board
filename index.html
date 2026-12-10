@@ -1,360 +1,178 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#fdf6f1" />
-<meta name="robots" content="noindex, nofollow" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="젤리 보드" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="assets/icon.png" />
-<title>젤리 보드</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7EFE3">
+<meta name="robots" content="noindex, nofollow">
+<title>오늘의 말씀</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon.png">
 <style>
   :root{
-    --cream:#fdf6f1; --paper:#fffdfb; --pink:#e9a8b8; --pink-soft:#f7dde4;
-    --ink:#3d3430; --ink-soft:#8a7d76; --line:#efe2da; --gold:#c9a227; --mint:#8fbfa8;
-    --radius:20px; --shadow:0 6px 20px rgba(140,105,95,.10);
+    --paper:#F7EFE3; --paper2:#F2E4D2; --ink:#3B3127; --ink-soft:#7A6A58;
+    --gold:#C9A24A; --line:rgba(59,49,39,.12);
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#1C1915; --paper2:#241F19; --ink:#F0E7DA; --ink-soft:#B4A594;
+           --gold:#D8B76A; --line:rgba(240,231,218,.14); }
+  }
+  *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
     background:
-      radial-gradient(120% 60% at 50% 0%, #fff 0%, var(--cream) 55%, #f9eee7 100%);
-    color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
-    padding:env(safe-area-inset-top) 16px calc(28px + env(safe-area-inset-bottom));
-    max-width:520px;margin:0 auto;min-height:100vh;
+      radial-gradient(120% 60% at 50% -10%, var(--paper2), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR",serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+    display:flex; justify-content:center;
   }
-  header{padding:18px 2px 10px}
-  .hi{font-size:13px;color:var(--ink-soft);letter-spacing:.02em}
-  h1{margin:4px 0 6px;font-size:22px;line-height:1.3;letter-spacing:-.02em}
-  .meta{font-size:12px;color:var(--ink-soft);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);display:inline-block}
-  .refresh{margin-left:auto;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
-    font-size:12px;padding:6px 11px;border-radius:999px}
-
-  .room{position:relative;margin:14px 0 6px;border-radius:26px;overflow:hidden;box-shadow:var(--shadow);background:#f7eee8}
-  .room img{display:block;width:100%;height:auto}
-  .hotspot{
-    position:absolute;transform:translate(-50%,-50%);
-    background:rgba(255,255,255,.82);backdrop-filter:blur(6px);
-    border:1px solid rgba(233,168,184,.7); color:#7d5c66; font-size:11.5px; font-weight:600;
-    padding:6px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(140,105,95,.14);
-    white-space:nowrap;transition:transform .15s ease, box-shadow .15s ease;
+  main{width:100%; max-width:560px; margin:0 auto; padding-top:12px}
+  .top{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:38px}
+  .kicker{font-size:13px; letter-spacing:.28em; color:var(--gold); text-transform:uppercase}
+  .date{font-size:13px; color:var(--ink-soft); letter-spacing:.04em}
+  .cross{display:block; margin:0 auto 26px; width:26px; height:34px; opacity:.85}
+  blockquote{
+    margin:0; font-size:clamp(25px, 6.4vw, 33px); line-height:1.85;
+    letter-spacing:-.01em; word-break:keep-all; text-align:center;
+    min-height:6em;
   }
-  .hotspot:active{transform:translate(-50%,-50%) scale(.94)}
-  .hotspot::after{content:"";position:absolute;inset:-6px;border-radius:999px;border:1px solid rgba(233,168,184,.5);animation:pulse 2.6s infinite}
-  @keyframes pulse{0%{opacity:.8;transform:scale(.96)}70%{opacity:0;transform:scale(1.18)}100%{opacity:0}}
-
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
-  .stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:11px 10px;text-align:center;box-shadow:var(--shadow)}
-  .stat b{display:block;font-size:19px;letter-spacing:-.02em}
-  .stat span{font-size:11px;color:var(--ink-soft)}
-
-  section{margin-top:22px}
-  .sec-head{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px}
-  .sec-head h2{font-size:15px;margin:0;letter-spacing:-.01em}
-  .sec-head em{font-style:normal;font-size:11.5px;color:var(--ink-soft)}
-
-  .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
-  .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
-    font-size:12.5px;padding:7px 13px;border-radius:999px;font-weight:600}
-  .chip[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
-
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-  .row{display:flex;gap:10px;align-items:flex-start;padding:13px 14px;border-bottom:1px solid #f7ece6;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:inherit;color:inherit}
-  .row:last-child{border-bottom:0}
-  .row .body{flex:1;min-width:0}
-  .row .t{font-size:14px;font-weight:600;letter-spacing:-.01em}
-  .row .s{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.45}
-  .badge{flex:0 0 auto;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:999px;background:var(--pink-soft);color:#a75d70;white-space:nowrap}
-  .badge.soon{background:#fdecc8;color:#96700f}
-  .badge.past{background:#eee7e2;color:#9a8d86}
-  .badge.none{background:#eef4f1;color:#57786a}
-  .note{font-size:12.5px;color:#6f625c;background:#fdf3ee;border-radius:12px;padding:9px 11px;margin:8px 2px 2px;line-height:1.5;display:none}
-  .row.open + .note{display:block}
-
-  .proj{padding:14px;border-bottom:1px solid #f7ece6}
-  .proj:last-child{border-bottom:0}
-  .proj .t{font-size:14px;font-weight:600}
-  .proj .s{font-size:12px;color:var(--ink-soft);margin-top:3px;line-height:1.45}
-  .bar{height:7px;border-radius:999px;background:#f2e8e2;margin-top:10px;overflow:hidden}
-  .bar > i{display:block;height:100%;background:linear-gradient(90deg,#f0b9c6,#e19aad);border-radius:999px}
-  .proj .n{font-size:11.5px;color:var(--ink-soft);margin-top:6px;display:flex;justify-content:space-between}
-
-  .tags{display:flex;flex-wrap:wrap;gap:7px;padding:2px}
-  .tag{font-size:12.5px;padding:7px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:#6f625c}
-
-  .todo{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border-bottom:1px solid #f7ece6;font-size:13.5px;line-height:1.45}
-  .todo:last-child{border-bottom:0}
-  .box{width:20px;height:20px;border-radius:7px;border:1.6px solid #dcc9bf;flex:0 0 auto;margin-top:1px;display:grid;place-items:center;font-size:12px;color:#fff}
-  .todo.done .box{background:var(--mint);border-color:var(--mint)}
-  .todo.done .txt{text-decoration:line-through;color:#a89b94}
-
-  .muted{font-size:12px;color:var(--ink-soft);line-height:1.5}
-  footer{text-align:center;font-size:11px;color:#b6a8a0;margin-top:26px;line-height:1.7}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;
-    background:#3d3430;color:#fff;font-size:12.5px;padding:9px 15px;border-radius:999px;transition:.25s;pointer-events:none}
-  .toast.show{opacity:1;transform:translateX(-50%)}
-  @media (prefers-color-scheme: dark){
-    :root{--cream:#1c1816;--paper:#26211e;--ink:#f3eae5;--ink-soft:#b9aaa3;--line:#3a3230}
-    body{background:radial-gradient(120% 60% at 50% 0%, #2a2421 0%, #1c1816 60%, #171412 100%)}
-    .note{background:#312824;color:#e0d2cb}
-    .row,.todo,.proj{border-bottom-color:#332b28}
-    .tag{color:#e0d2cb}
+  .ref{
+    margin-top:24px; text-align:center; font-size:15px;
+    color:var(--ink-soft); letter-spacing:.06em;
   }
+  .ref::before{content:""; display:block; width:34px; height:1px; background:var(--line); margin:0 auto 16px}
+  .actions{display:flex; justify-content:center; margin:30px 0 8px}
+  button{
+    font:inherit; font-size:14px; color:var(--ink-soft); background:transparent;
+    border:1px solid var(--line); border-radius:999px; padding:9px 20px;
+    cursor:pointer; transition:.2s;
+  }
+  button:hover{border-color:var(--gold); color:var(--ink)}
+  button.done{border-color:var(--gold); color:var(--gold)}
+  figure{margin:42px 0 0; padding:0; position:relative}
+  figure img{
+    display:block; width:100%; height:auto; border-radius:22px;
+    box-shadow:0 18px 40px -24px rgba(59,49,39,.45);
+    transition:transform .5s ease;
+  }
+  figure img:active{transform:scale(.985)}
+  .note{
+    margin:18px 0 0; text-align:center; font-size:12px;
+    color:var(--ink-soft); letter-spacing:.03em; line-height:1.8;
+  }
+  .fade{animation:fade .5s ease both}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .err{color:var(--ink-soft); font-size:15px; line-height:1.9}
 </style>
 </head>
 <body>
-<header>
-  <div class="hi">젤리 보드</div>
-  <h1 id="headline">불러오는 중…</h1>
-  <div class="meta">
-    <span class="dot"></span><span id="updated">업데이트 확인 중</span>
-    <button class="refresh" id="refresh">새로고침</button>
+<main>
+  <div class="top">
+    <div class="kicker">오늘의 말씀</div>
+    <div class="date" id="date"></div>
   </div>
-</header>
 
-<div class="room" id="room">
-  <img src="assets/room.jpg" alt="젤리가 그린 아이소메트릭 방" />
-</div>
+  <svg class="cross" viewBox="0 0 26 34" fill="none" aria-hidden="true">
+    <rect x="10.5" y="0" width="5" height="34" rx="2.5" fill="#C9A24A"/>
+    <rect x="0" y="9" width="26" height="5" rx="2.5" fill="#C9A24A"/>
+  </svg>
 
-<div class="stats">
-  <div class="stat"><b id="s1">–</b><span>응모 진행</span></div>
-  <div class="stat"><b id="s2">–</b><span>발표 임박</span></div>
-  <div class="stat"><b id="s3">–</b><span>진행 프로젝트</span></div>
-</div>
+  <blockquote id="verse">말씀을 불러오는 중…</blockquote>
+  <div class="ref" id="ref"></div>
 
-<section id="contests">
-  <div class="sec-head"><h2>진행 중인 응모·공모</h2><em id="cCount"></em></div>
-  <div class="chips" id="chips">
-    <button class="chip" data-filter="all" aria-pressed="true">전체</button>
-    <button class="chip" data-filter="soon" aria-pressed="false">발표 임박</button>
-    <button class="chip" data-filter="later" aria-pressed="false">발표일 미정</button>
-    <button class="chip" data-filter="past" aria-pressed="false">지난 발표</button>
-  </div>
-  <div class="card" id="contestList"></div>
-</section>
+  <div class="actions"><button id="copy" type="button">말씀 복사하기</button></div>
 
-<section id="todo">
-  <div class="sec-head"><h2>오늘 할 일</h2><em>탭해서 체크</em></div>
-  <div class="card" id="todoList"></div>
-</section>
+  <figure>
+    <img src="assets/room.jpg" alt="아침 햇살이 드는 방, 책상 위에 펼쳐진 성경과 미소 짓는 예수님" loading="lazy">
+  </figure>
 
-<section id="briefing">
-  <div class="sec-head"><h2>자동으로 돌아가는 것들</h2></div>
-  <div class="card" id="briefingList"></div>
-</section>
-
-<section id="projects">
-  <div class="sec-head"><h2>진행 중인 일</h2></div>
-  <div class="card" id="projList"></div>
-</section>
-
-<section id="interests">
-  <div class="sec-head"><h2>관심사</h2><em>새 이벤트 고를 때 기준</em></div>
-  <div class="tags" id="tagList"></div>
-</section>
-
-<section id="blocked">
-  <div class="sec-head"><h2>막힌 것</h2></div>
-  <div class="card" id="blockList"></div>
-</section>
-
-<footer>
-  아침 브리핑이 돌 때마다 이 화면도 새로 업데이트돼요.<br />
-  <span id="stamp"></span>
-</footer>
-<div class="toast" id="toast"></div>
+  <p class="note">매일 아침 9시에 새 말씀으로 바뀝니다<br>개역한글</p>
+</main>
 
 <script>
-const $ = (s, r=document) => r.querySelector(s);
-const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
-const parse = (s) => s ? new Date(s + 'T00:00:00+09:00') : null;
-const daysLeft = (s) => { const d = parse(s); if(!d) return null; return Math.round((d - today()) / 86400000); };
+(function(){
+  var EPOCH = {y:2026, m:11, d:10};      // 2026-12-10, 인덱스 기준일
+  var HOUR = 9;                          // 이 시각에 새 말씀으로 바뀜
 
-function dayBadge(d){
-  if(!d) return '<span class="badge none">발표일 미정</span>';
-  const n = daysLeft(d);
-  if(n < 0) return '<span class="badge past">발표 지남</span>';
-  if(n === 0) return '<span class="badge soon">오늘 발표</span>';
-  if(n <= 7) return `<span class="badge soon">D-${n}</span>`;
-  return `<span class="badge">D-${n}</span>`;
-}
+  var $ = function(s){ return document.querySelector(s); };
 
-let DATA = null, FILTER = 'all';
-
-function renderRoom(){
-  const room = $('#room');
-  room.querySelectorAll('.hotspot').forEach(el => el.remove());
-  (DATA.hotspots || []).forEach(h => {
-    const b = document.createElement('button');
-    b.className = 'hotspot'; b.textContent = h.label;
-    b.style.left = h.x + '%'; b.style.top = h.y + '%';
-    b.onclick = () => {
-      const t = document.getElementById(h.target);
-      if(t){ t.scrollIntoView({behavior:'smooth', block:'start'}); toast(h.label + ' 열었어요'); }
-    };
-    room.appendChild(b);
-  });
-}
-
-function summaryMode(){
-  return !(DATA.contests && DATA.contests.length) && !!DATA.summary;
-}
-
-function renderStats(){
-  const cs = DATA.contests || [];
-  const priv = summaryMode();
-  const total = priv ? (DATA.summary.total || 0) : cs.length;
-  const upcoming = priv
-    ? (DATA.summary.announce || []).reduce((a, x) => a + (x.n || 1), 0)
-    : cs.filter(c => c.announce && daysLeft(c.announce) >= 0).length;
-  $('#s1').textContent = total;
-  $('#s2').textContent = upcoming;
-  $('#s3').textContent = (DATA.projects || []).filter(p => p.progress < p.total).length;
-}
-
-function renderContests(){
-  const list = $('#contestList');
-  if(summaryMode()){
-    const s = DATA.summary;
-    const chips = $('#chips');
-    if(chips) chips.style.display = 'none';
-    $('#cCount').textContent = (s.total || 0) + '건';
-    const rows = (s.announce || []).map(x => `
-      <div class="row">
-        <div class="body">
-          <div class="t">${esc(x.d)}</div>
-          <div class="s">발표 ${x.n || 1}건 예정</div>
-        </div>
-      </div>`).join('');
-    list.innerHTML = `
-      <div class="row">
-        <div class="body">
-          <div class="t">응모 내역은 이 화면에 두지 않아요</div>
-          <div class="s">자세한 목록은 앱의 '응모권 보관함'에서 볼 수 있어요.</div>
-        </div>
-      </div>${rows}`;
-    return;
+  function slotDate(now){
+    var s = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (now.getHours() < HOUR) s.setDate(s.getDate() - 1);
+    return s;
   }
-  const cs = (DATA.contests || []).slice().sort((a,b) => {
-    const da = a.announce ? parse(a.announce).getTime() : 9e15;
-    const db = b.announce ? parse(b.announce).getTime() : 9e15;
-    return da - db;
-  }).filter(c => {
-    const n = c.announce ? daysLeft(c.announce) : null;
-    if(FILTER === 'soon') return n !== null && n >= 0 && n <= 14;
-    if(FILTER === 'later') return n === null;
-    if(FILTER === 'past') return n !== null && n < 0;
-    return true;
-  });
-  $('#cCount').textContent = cs.length + '건';
-  list.innerHTML = cs.map((c, i) => `
-    <button class="row" data-i="${i}">
-      <div class="body">
-        <div class="t">${esc(c.title)}</div>
-        <div class="s">${esc(c.host)} · ${esc(c.prize)}</div>
-      </div>
-      ${dayBadge(c.announce)}
-    </button>
-    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
-  `).join('') || '<div class="row"><div class="body"><div class="s">해당하는 응모가 없어요.</div></div></div>';
-
-  list.querySelectorAll('.row').forEach(r => {
-    r.onclick = () => {
-      r.classList.toggle('open');
-      const note = r.nextElementSibling;
-      if(note && note.classList.contains('note')) note.style.display = r.classList.contains('open') ? 'block' : 'none';
-    };
-  });
-}
-
-function renderTodo(){
-  const list = $('#todoList');
-  const saved = JSON.parse(localStorage.getItem('todo') || '{}');
-  list.innerHTML = (DATA.todo || []).map((t, i) => {
-    const done = saved[i] !== undefined ? saved[i] : !!t.done;
-    return `<div class="todo ${done ? 'done' : ''}" data-i="${i}">
-      <div class="box">✓</div><div class="txt">${esc(t.text)}</div></div>`;
-  }).join('');
-  list.querySelectorAll('.todo').forEach(el => {
-    el.onclick = () => {
-      const i = el.dataset.i;
-      const saved2 = JSON.parse(localStorage.getItem('todo') || '{}');
-      const now = !el.classList.contains('done');
-      el.classList.toggle('done', now);
-      saved2[i] = now; localStorage.setItem('todo', JSON.stringify(saved2));
-    };
-  });
-}
-
-function renderProjects(){
-  $('#projList').innerHTML = (DATA.projects || []).map(p => {
-    const pct = Math.round((p.progress / p.total) * 100);
-    return `<div class="proj">
-      <div class="t">${esc(p.title)}</div>
-      <div class="s">${esc(p.next)}</div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="n"><span>${p.progress}/${p.total}</span><span>${esc(p.note)}</span></div>
-    </div>`;
-  }).join('');
-}
-
-function renderBriefing(){
-  $('#briefingList').innerHTML = (DATA.briefing || []).map(b => `
-    <div class="row" style="cursor:default">
-      <div class="body"><div class="t">${esc(b.time)}</div><div class="s">${esc(b.text)}</div></div>
-    </div>`).join('');
-}
-
-function renderBlocked(){
-  $('#blockList').innerHTML = (DATA.blocked || []).map(b => `
-    <div class="row" style="cursor:default">
-      <div class="body"><div class="t">${esc(b.title)}</div>
-      <div class="s">${esc(b.why)}</div>
-      <div class="s" style="color:#a75d70">${esc(b.action)}</div></div>
-    </div>`).join('') || '<div class="row"><div class="body"><div class="s">지금 막힌 건 없어요.</div></div></div>';
-}
-
-function renderTags(){
-  $('#tagList').innerHTML = (DATA.interests || []).map(t => `<span class="tag">${esc(t)}</span>`).join('');
-}
-
-function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
-
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1400);
-}
-
-async function load(){
-  try{
-    const res = await fetch('data.json?v=' + Date.now(), {cache:'no-store'});
-    DATA = await res.json();
-  }catch(e){
-    $('#headline').textContent = '데이터를 못 불러왔어요';
-    return;
+  function dayDiff(a, b){
+    var A = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+    var B = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+    return Math.round((A - B) / 86400000);
   }
-  $('#headline').textContent = DATA.headline || '';
-  const d = new Date(DATA.updated);
-  $('#updated').textContent = '업데이트 ' + d.toLocaleString('ko-KR', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'});
-  $('#stamp').textContent = '마지막 갱신 ' + d.toLocaleString('ko-KR');
-  renderRoom(); renderStats(); renderContests(); renderTodo();
-  renderProjects(); renderBriefing(); renderBlocked(); renderTags();
-}
+  function prettyDate(d){
+    try{
+      return new Intl.DateTimeFormat('ko-KR',{month:'long', day:'numeric', weekday:'long'}).format(d);
+    }catch(e){
+      return (d.getMonth()+1) + '월 ' + d.getDate() + '일';
+    }
+  }
+  function todaySlot(){
+    var now = new Date();
+    var slot = slotDate(now);
+    return { now: now, slot: slot };
+  }
 
-$('#chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return;
-  FILTER = b.dataset.filter;
-  document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
-  renderContests();
-});
-$('#refresh').onclick = () => { load(); toast('새로 불러왔어요'); };
-document.addEventListener('visibilitychange', () => { if(!document.hidden) load(); });
-load();
+  var state = { text:'', ref:'' };
+
+  function render(list){
+    var t = todaySlot();
+    $('#date').textContent = prettyDate(t.slot);
+    var idx = ((dayDiff(t.slot, EPOCH) % list.length) + list.length) % list.length;
+    var v = list[idx];
+    state.text = v.text; state.ref = v.ref;
+    var q = $('#verse'), r = $('#ref');
+    q.classList.remove('fade'); void q.offsetWidth;
+    q.classList.add('fade'); q.textContent = v.text;
+    r.textContent = v.ref;
+  }
+
+  fetch('data.json?v=' + Date.now(), {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(d){
+      var list = (d && d.verses) || [];
+      if (!list.length) throw new Error('empty');
+      render(list);
+
+      // 9시가 지나면 자동으로 새 말씀으로 (앱을 켜 둔 채여도)
+      var t = todaySlot();
+      var next = new Date(t.now.getFullYear(), t.now.getMonth(), t.now.getDate(), HOUR, 0, 5);
+      if (next <= t.now) next.setDate(next.getDate() + 1);
+      setTimeout(function(){ render(list); }, Math.max(1000, next - t.now));
+    })
+    .catch(function(){
+      $('#verse').innerHTML = '<span class="err">말씀을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</span>';
+      $('#ref').textContent = '';
+    });
+
+  $('#copy').addEventListener('click', function(){
+    var btn = this;
+    var payload = state.text + '\n— ' + state.ref;
+    var done = function(){
+      btn.textContent = '복사했어요 ✓'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = '말씀 복사하기'; btn.classList.remove('done'); }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(payload).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = payload; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+})();
 </script>
 </body>
 </html>
