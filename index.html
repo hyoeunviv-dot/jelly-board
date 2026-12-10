@@ -71,22 +71,30 @@
   .room-frame{position:relative;border-radius:16px;overflow:hidden;
               box-shadow:0 8px 24px rgba(120,95,60,.10);will-change:transform}
   .room-frame img{width:100%;display:block;transform-origin:50% 62%;
-                  animation:breathe 9s ease-in-out infinite alternate}
+                  animation:breathe 7s ease-in-out infinite alternate}
+  .room-frame:before{content:'';position:absolute;inset:-25%;pointer-events:none;
+    background:linear-gradient(105deg, rgba(255,230,180,0) 38%, rgba(255,226,168,.42) 48%, rgba(255,230,180,0) 58%);
+    mix-blend-mode:screen;animation:shimmer 9s ease-in-out infinite}
   .room-frame:after{content:'';position:absolute;inset:0;pointer-events:none;
     background:
-      radial-gradient(26% 24% at 22% 34%, rgba(255,198,120,.62), rgba(255,198,120,0) 72%),
-      radial-gradient(18% 16% at 49% 25%, rgba(255,168,86,.55), rgba(255,168,86,0) 70%);
-    mix-blend-mode:screen;animation:lamplight 5.2s ease-in-out infinite}
+      radial-gradient(26% 24% at 22% 34%, rgba(255,198,120,.70), rgba(255,198,120,0) 72%),
+      radial-gradient(18% 16% at 49% 25%, rgba(255,168,86,.62), rgba(255,168,86,0) 70%);
+    mix-blend-mode:screen;animation:lamplight 3.6s ease-in-out infinite}
   @keyframes breathe{
-    from{transform:scale(1) translateY(0)}
-    to{transform:scale(1.018) translateY(-3px)}
+    0%{transform:scale(1) translate3d(0,0,0) rotate(0deg)}
+    100%{transform:scale(1.05) translate3d(-8px,-10px,0) rotate(-.7deg)}
   }
   @keyframes lamplight{
-    0%{opacity:.35} 18%{opacity:.72} 33%{opacity:.46}
-    52%{opacity:.85} 68%{opacity:.52} 84%{opacity:.74} 100%{opacity:.4}
+    0%{opacity:.35} 22%{opacity:.95} 41%{opacity:.5}
+    63%{opacity:1} 82%{opacity:.62} 100%{opacity:.88}
+  }
+  @keyframes shimmer{
+    0%{transform:translateX(-22%)}
+    55%{transform:translateX(22%)}
+    100%{transform:translateX(-22%)}
   }
   @media (prefers-reduced-motion: reduce){
-    .room-frame img,.room-frame:after{animation:none}
+    .room-frame img,.room-frame:before,.room-frame:after{animation:none}
     .room-frame:after{opacity:.6}
   }
 
