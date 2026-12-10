@@ -59,7 +59,27 @@
   .notes p{margin:0;font-size:14px;line-height:1.85;color:var(--ink-soft);
            letter-spacing:-.1px;word-break:keep-all}
 
-  .room img{width:100%;border-radius:16px;display:block;box-shadow:0 8px 24px rgba(120,95,60,.10)}
+  .room-frame{position:relative;border-radius:16px;overflow:hidden;
+              box-shadow:0 8px 24px rgba(120,95,60,.10);will-change:transform}
+  .room-frame img{width:100%;display:block;transform-origin:50% 62%;
+                  animation:breathe 9s ease-in-out infinite alternate}
+  .room-frame:after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(26% 24% at 22% 34%, rgba(255,198,120,.62), rgba(255,198,120,0) 72%),
+      radial-gradient(18% 16% at 49% 25%, rgba(255,168,86,.55), rgba(255,168,86,0) 70%);
+    mix-blend-mode:screen;animation:lamplight 5.2s ease-in-out infinite}
+  @keyframes breathe{
+    from{transform:scale(1) translateY(0)}
+    to{transform:scale(1.018) translateY(-3px)}
+  }
+  @keyframes lamplight{
+    0%{opacity:.35} 18%{opacity:.72} 33%{opacity:.46}
+    52%{opacity:.85} 68%{opacity:.52} 84%{opacity:.74} 100%{opacity:.4}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .room-frame img,.room-frame:after{animation:none}
+    .room-frame:after{opacity:.6}
+  }
 
   .entries .total{display:flex;align-items:baseline;gap:8px;justify-content:center;
                   background:var(--card);border:1px solid var(--line);border-radius:16px;
@@ -109,7 +129,9 @@
 
     <div class="divider"></div>
     <section class="block room">
-      <img src="assets/room.jpg" alt="성경을 펼친 책상과 예수님">
+      <div class="room-frame">
+        <img src="assets/room.jpg" alt="성경을 펼친 책상과 예수님">
+      </div>
     </section>
 
     <div class="divider"></div>
