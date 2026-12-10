@@ -33,13 +33,13 @@
     color:#8a6a3c;font-size:13px;letter-spacing:-.1px;cursor:pointer;
     box-shadow:0 2px 10px rgba(120,90,50,.10);-webkit-tap-highlight-color:transparent}
   .family-btn:active{transform:scale(.97)}
-  .fam{position:absolute;left:26%;bottom:20%;height:24%;width:auto;z-index:3;
+  .fam{position:absolute;left:26%;bottom:20%;height:30%;width:auto;z-index:3;
     transform:translateX(-50%);cursor:grab;touch-action:none;-webkit-user-drag:none;
     filter:drop-shadow(0 3px 4px rgba(50,35,20,.28));
     transition:opacity .25s ease;animation:famSway 6s ease-in-out infinite;
     -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-  .fam.mom{left:13%;height:22%;animation-duration:6.8s;animation-delay:.6s}
-  .fam.baby{left:37%;height:14%;animation-duration:4.6s;animation-delay:.2s}
+  .fam.mom{left:13%;height:27%;animation-duration:6.8s;animation-delay:.6s}
+  .fam.baby{left:37%;height:18%;animation-duration:4.6s;animation-delay:.2s}
   .fam.hidden{opacity:0;pointer-events:none}
   .fam.dragging{animation:none;cursor:grabbing}
   @keyframes famSway{
@@ -105,7 +105,7 @@
   .room-frame #room-img{width:100%;display:block;transform-origin:50% 62%;
                   animation:breathe 7s ease-in-out infinite alternate;
                   transition:opacity .22s ease}
-  .jesus{position:absolute;left:60%;bottom:20.5%;height:30%;width:auto;z-index:2;
+  .jesus{position:absolute;left:60%;bottom:20.5%;height:38%;width:auto;z-index:2;
     transform:translateX(-50%);cursor:pointer;transition:opacity .2s ease;
     filter:drop-shadow(0 3px 4px rgba(90,60,30,.22));
     animation:jesusBob 5.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
@@ -116,6 +116,14 @@
     color:#8a6a3c;font-size:12.5px;letter-spacing:-.1px;cursor:pointer;font-family:inherit;
     box-shadow:0 2px 10px rgba(120,90,50,.10);-webkit-tap-highlight-color:transparent}
   .pill:active{transform:scale(.97)}
+  .family-row{display:flex;align-items:flex-end;justify-content:center;gap:6px;
+    height:0;opacity:0;overflow:hidden;transition:height .35s ease,opacity .3s ease}
+  .family-row.on{height:180px;opacity:1;margin-top:12px}
+  .family-row img{display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    filter:drop-shadow(0 4px 5px rgba(90,60,30,.20))}
+  .family-row .frow-dad{height:170px}
+  .family-row .frow-mom{height:158px}
+  .family-row .frow-baby{height:112px}
   .pose-hit{position:absolute;cursor:pointer;border-radius:50%;z-index:2;
     background:radial-gradient(closest-side, rgba(255,214,140,.30), rgba(255,214,140,0) 78%);
     animation:hitGlow 4.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
@@ -190,15 +198,20 @@
       <div class="room-frame" id="room-frame">
         <img src="assets/bg1.jpg" alt="성경을 펼친 책상이 있는 방" id="room-img">
         <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
-        <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad.png" alt="아빠" draggable="false">
-        <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom.png" alt="엄마" draggable="false">
-        <img class="fam baby hidden" id="fam-baby" src="assets/fam_baby.png" alt="아기" draggable="false">
+        <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
+        <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
+        <img class="fam baby hidden" id="fam-baby" src="assets/fam_baby_1.png" alt="아기" draggable="false">
         <div class="drag-hint" id="drag-hint">가족을 끌어서 옮겨 보세요</div>
       </div>
       <div class="pill-row">
         <button class="pill" id="room-btn">🎨 성경방</button>
         <button class="pill" id="pose-btn">🙏 자세 바꾸기</button>
         <button class="pill" id="family-btn" aria-expanded="false">👨‍👩‍👧 우리 가족</button>
+      </div>
+      <div class="family-row" id="family-row">
+        <img class="frow-dad" id="frow-dad" src="assets/fam_dad_1.png" alt="아빠" title="톡 누르면 자세가 바뀌어요">
+        <img class="frow-mom" id="frow-mom" src="assets/fam_mom_1.png" alt="엄마" title="톡 누르면 자세가 바뀌어요">
+        <img class="frow-baby" id="frow-baby" src="assets/fam_baby_1.png" alt="아기" title="톡 누르면 자세가 바뀌어요">
       </div>
     </section>
 
@@ -265,6 +278,17 @@
   var famPos = {};
   try { famPos = JSON.parse(localStorage.getItem('famPos') || '{}') || {}; } catch (err) { famPos = {}; }
 
+  var FAM_BASE_H = {dad:30, mom:27, baby:18};
+  var FAM_ROW_H  = {dad:170, mom:158, baby:112};
+  var FAM_FIT    = {dad:[1,1,1,.82], mom:[1,1,1,1], baby:[1,1,.72,1]};
+  var FAMPOSE = {dad:0, mom:0, baby:0};
+  try {
+    var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
+    ['dad','mom','baby'].forEach(function(k){
+      if (typeof savedPose[k] === 'number' && savedPose[k] >= 0 && savedPose[k] <= 3) FAMPOSE[k] = savedPose[k];
+    });
+  } catch (err) {}
+
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
   function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -288,6 +312,37 @@
   function currentRoom(){
     var n = ROOMS.length;
     return roomIdx === null ? ((dayNumber() % n) + n) % n : roomIdx;
+  }
+
+  function famSrc(k){ return 'assets/fam_' + k + '_' + (FAMPOSE[k] + 1) + '.png'; }
+
+  function renderFam(){
+    ['dad','mom','baby'].forEach(function(k){
+      var fit = (FAM_FIT[k] || [1,1,1,1])[FAMPOSE[k]] || 1;
+      var a = document.getElementById('fam-' + k);
+      if (a) {
+        if (a.getAttribute('src') !== famSrc(k)) a.setAttribute('src', famSrc(k));
+        a.style.height = (FAM_BASE_H[k] * fit).toFixed(1) + '%';
+      }
+      var b = document.getElementById('frow-' + k);
+      if (b) {
+        if (b.getAttribute('src') !== famSrc(k)) b.setAttribute('src', famSrc(k));
+        b.style.height = Math.round(FAM_ROW_H[k] * fit) + 'px';
+      }
+    });
+  }
+
+  function cycleFam(k){
+    FAMPOSE[k] = (FAMPOSE[k] + 1) % 4;
+    renderFam();
+    try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
+  }
+
+  function preloadFam(){
+    ['dad','mom','baby'].forEach(function(k){
+      var next = (FAMPOSE[k] + 1) % 4;
+      (new Image()).src = 'assets/fam_' + k + '_' + (next + 1) + '.png';
+    });
   }
 
   function placeFamily(base){
@@ -559,13 +614,14 @@
       var el = document.getElementById('fam-' + k);
       if (el) el.classList.toggle('hidden', !on);
     });
+    var row = document.getElementById('family-row');
+    if (row) row.classList.toggle('on', on);
     var btn = document.getElementById('family-btn');
     btn.setAttribute('aria-expanded', on ? 'true' : 'false');
     btn.innerHTML = on ? '👨‍👩‍👧 가족 숨기기' : '👨‍👩‍👧 우리 가족';
     try { localStorage.setItem('familyOn', on ? '1' : '0'); } catch (err) {}
-    if (on && hint) showDragHint();
+    if (on) { preloadFam(); if (hint) showDragHint(); }
   }
-
   document.getElementById('family-btn').addEventListener('click', function(){
     var on = this.getAttribute('aria-expanded') !== 'true';
     setFamVisible(on, true);
@@ -575,11 +631,12 @@
     FAM.forEach(function(f){
       var el = document.getElementById('fam-' + f[0]);
       if (!el) return;
-      var grab = null, frame = document.getElementById('room-frame');
+      var grab = null, moved = false, start = null, frame = document.getElementById('room-frame');
       el.addEventListener('pointerdown', function(e){
         var fr = frame.getBoundingClientRect();
         var er = el.getBoundingClientRect();
         grab = { dx: e.clientX - (er.left + er.width / 2), dy: e.clientY - er.bottom, fr: fr };
+        moved = false; start = [e.clientX, e.clientY];
         el.classList.add('dragging');
         frame.classList.add('calm');
         try { el.setPointerCapture(e.pointerId); } catch (err) {}
@@ -587,6 +644,7 @@
       });
       el.addEventListener('pointermove', function(e){
         if (!grab) return;
+        if (start && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 5) moved = true;
         var fr = grab.fr;
         var l = ((e.clientX - grab.dx) - fr.left) / fr.width * 100;
         var b = (fr.bottom - (e.clientY - grab.dy)) / fr.height * 100;
@@ -597,20 +655,32 @@
       });
       function end(){
         if (!grab) return;
-        grab = null;
+        var wasMoved = moved;
+        grab = null; moved = false;
         el.classList.remove('dragging');
         frame.classList.remove('calm');
-        famPos[f[0]] = { l: parseFloat(el.style.left) || 26, b: parseFloat(el.style.bottom) || 20 };
-        try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
+        if (wasMoved) {
+          famPos[f[0]] = { l: parseFloat(el.style.left) || 26, b: parseFloat(el.style.bottom) || 20 };
+          try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
+        } else {
+          cycleFam(f[0]);
+        }
       }
       el.addEventListener('pointerup', end);
       el.addEventListener('pointercancel', end);
     });
   })();
 
+  ['dad','mom','baby'].forEach(function(k){
+    var el = document.getElementById('frow-' + k);
+    if (el) el.addEventListener('click', function(){ cycleFam(k); });
+  });
+
   try {
     if (localStorage.getItem('familyOn') === '1') setFamVisible(true, false);
   } catch (err) {}
+
+  renderFam();
 
   renderRoom();
 
