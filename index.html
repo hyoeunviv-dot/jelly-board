@@ -78,7 +78,15 @@
   .room-frame{position:relative;border-radius:16px;overflow:hidden;
               box-shadow:0 8px 24px rgba(120,95,60,.10);will-change:transform}
   .room-frame img{width:100%;display:block;transform-origin:50% 62%;
-                  animation:breathe 7s ease-in-out infinite alternate}
+                  animation:breathe 7s ease-in-out infinite alternate;
+                  transition:opacity .22s ease;cursor:pointer}
+  .room-frame .sparkle{position:absolute;pointer-events:none;font-size:20px;
+    transform:translate(-50%,-50%) scale(.6);animation:sparkle .75s ease-out forwards}
+  @keyframes sparkle{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}
+    35%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}
+    100%{opacity:0;transform:translate(-50%,-150%) scale(.9)}
+  }
   .room-frame:before{content:'';position:absolute;inset:-25%;pointer-events:none;
     background:linear-gradient(105deg, rgba(255,230,180,0) 38%, rgba(255,226,168,.42) 48%, rgba(255,230,180,0) 58%);
     mix-blend-mode:screen;animation:shimmer 9s ease-in-out infinite}
@@ -180,7 +188,7 @@
 (function(){
   var EPOCH = new Date(2026, 11, 10);   // 2026-12-10, 인덱스 기준일
   var DAY = 86400000;
-  var DATA = null, CURRENT = null;
+  var DATA = null, CURRENT = null, roomOverride = null;
 
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
@@ -204,12 +212,23 @@
 
   function renderRoom(){
     var n = 8;
-    var i = ((dayNumber() % n) + n) % n;
+    var i = roomOverride === null ? ((dayNumber() % n) + n) % n : roomOverride;
     var src = 'assets/room' + (i + 1) + '.jpg';
     var img = document.getElementById('room-img');
     if (img && img.getAttribute('src') !== src) {
       img.setAttribute('src', src);
     }
+  }
+
+  function swapRoom(src){
+    var img = document.getElementById('room-img');
+    if (!img) return;
+    img.style.opacity = '0';
+    setTimeout(function(){
+      img.onload = function(){ img.style.opacity = '1'; };
+      img.setAttribute('src', src);
+      setTimeout(function(){ img.style.opacity = '1'; }, 400);
+    }, 190);
   }
 
   function nextChange(){
@@ -368,6 +387,26 @@
   document.getElementById('refresh').addEventListener('click', function(){
     this.classList.add('spin');
     setTimeout(function(){ location.reload(); }, 120);
+  });
+
+  document.getElementById('room-img').addEventListener('click', function(e){
+    var n = 8;
+    var cur = roomOverride === null ? ((dayNumber() % n) + n) % n : roomOverride;
+    roomOverride = (cur + 1) % n;
+    swapRoom('assets/room' + (roomOverride + 1) + '.jpg');
+    var frame = document.querySelector('.room-frame');
+    var r = frame.getBoundingClientRect();
+    var s = document.createElement('span');
+    s.className = 'sparkle';
+    s.textContent = '✨';
+    s.style.left = (e.clientX - r.left) + 'px';
+    s.style.top = (e.clientY - r.top) + 'px';
+    frame.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 800);
+  });
+
+  window.addEventListener('load', function(){
+    for (var i = 1; i <= 8; i++) { (new Image()).src = 'assets/room' + i + '.jpg'; }
   });
 
   renderRoom();
