@@ -197,7 +197,7 @@
   <main id="main">
     <section class="block room">
       <div class="room-frame" id="room-frame">
-        <img src="assets/bg1.jpg?v=4" alt="성경을 펼친 책상이 있는 방" id="room-img">
+        <img src="assets/bg1.jpg?v=5" alt="성경을 펼친 책상이 있는 방" id="room-img">
         <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
         <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
@@ -269,7 +269,7 @@
     {name:'성경방',     jl:60, jb:20.5},
     {name:'스위스',     jl:60, jb:15},
     {name:'숲속',       jl:60, jb:15},
-    {name:'사이버펑크', jl:60, jb:15},
+    {name:'가든',      jl:60, jb:12},
     {name:'구름 위',    jl:60, jb:29.5},
     {name:'광야',       jl:60, jb:12},
     {name:'바다 속',    jl:60, jb:15},
@@ -436,7 +436,7 @@
     var bg = document.getElementById('room-img');
     if (bg) bg.alt = R.name + ' 배경';
     var frame = document.getElementById('room-frame');
-    if (frame) frame.classList.toggle('flat', r === 6 || r === 7);
+    if (frame) frame.classList.toggle('flat', r === 3 || r === 6 || r === 7);
     var btn = document.getElementById('room-btn');
     if (btn) btn.textContent = '🎨 ' + R.name;
     placeFamily(R.jb);
@@ -448,7 +448,7 @@
     var p = poseIdx === null ? ((dayNumber() % n) + n) % n : poseIdx;
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
-    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=4';
+    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=5';
     var jsrc = 'assets/jc' + (p + 1) + '.png';
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
     if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
@@ -698,13 +698,13 @@
 
   document.getElementById('room-btn').addEventListener('click', function(){
     roomIdx = (currentRoom() + 1) % ROOMS.length;
-    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=4');
+    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=5');
     applyRoom(roomIdx);
   });
 
   window.addEventListener('load', function(){
     for (var i = 1; i <= 8; i++) {
-      (new Image()).src = 'assets/bg' + i + '.jpg?v=4';
+      (new Image()).src = 'assets/bg' + i + '.jpg?v=5';
       (new Image()).src = 'assets/jc' + i + '.png';
     }
   });
