@@ -459,7 +459,7 @@
     var today = midnight(new Date());
     var diff = Math.round((target - today) / DAY);
     if (diff < 0) return { past:true };
-    if (diff === 0) return { text:'오늘' };
+    if (diff === 0) return { text:'오늘', days:0 };
     return { text:'D-' + diff, days:diff };
   }
 
