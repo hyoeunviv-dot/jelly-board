@@ -33,6 +33,28 @@
     color:#8a6a3c;font-size:13px;letter-spacing:-.1px;cursor:pointer;
     box-shadow:0 2px 10px rgba(120,90,50,.10);-webkit-tap-highlight-color:transparent}
   .family-btn:active{transform:scale(.97)}
+
+  .closet-back{position:fixed;inset:0;background:rgba(50,38,22,.30);z-index:55;opacity:0;pointer-events:none;transition:opacity .26s}
+  .closet-back.open{opacity:1;pointer-events:auto}
+  .closet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card);border-top:1px solid var(--line);
+    border-radius:20px 20px 0 0;box-shadow:0 -10px 34px rgba(80,58,28,.22);
+    padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .28s ease;max-height:78vh;overflow:auto}
+  .closet.open{transform:translateY(0)}
+  .closet-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .closet-title{font-size:15px;font-weight:700;color:var(--ink)}
+  .closet-close{border:0;background:none;font-size:20px;line-height:1;padding:2px 6px;color:var(--muted);cursor:pointer}
+  .closet-tabs{display:flex;gap:6px;margin-bottom:10px}
+  .closet-tab{flex:1;padding:8px 0;border-radius:999px;border:1px solid var(--line);background:transparent;
+    font-size:13px;color:var(--muted);font-family:inherit}
+  .closet-tab.on{background:var(--gold-soft);color:var(--ink);font-weight:700;border-color:var(--gold)}
+  .closet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .closet-item{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:6px 4px 5px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .closet-item img{height:76px;object-fit:contain}
+  .closet-item span{font-size:10.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .closet-item.on{border-color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold-soft)}
+  .closet-item.on span{color:var(--ink);font-weight:700}
   .fam{position:absolute;left:26%;bottom:20%;height:30%;width:auto;z-index:3;
     transform:translateX(-50%);cursor:grab;touch-action:none;-webkit-user-drag:none;
     filter:drop-shadow(0 3px 4px rgba(50,35,20,.28));
@@ -208,11 +230,25 @@
         <button class="pill" id="room-btn">🎨 성경방</button>
         <button class="pill" id="pose-btn">🙏 자세 바꾸기</button>
         <button class="pill" id="family-btn" aria-expanded="false">👨‍👩‍👧 우리 가족</button>
+        <button class="pill" id="closet-btn">👗 옷장</button>
       </div>
       <div class="family-row" id="family-row">
         <img class="frow-dad" id="frow-dad" src="assets/fam_dad_1.png" alt="아빠" title="톡 누르면 자세가 바뀌어요">
         <img class="frow-mom" id="frow-mom" src="assets/fam_mom_1.png" alt="엄마" title="톡 누르면 자세가 바뀌어요">
         <img class="frow-baby" id="frow-baby" src="assets/fam_baby_1.png" alt="아기" title="톡 누르면 자세가 바뀌어요">
+      </div>
+      <div class="closet-back" id="closet-back"></div>
+      <div class="closet" id="closet" role="dialog" aria-label="가족 옷장">
+        <div class="closet-top">
+          <div class="closet-title">👗 가족 옷장</div>
+          <button class="closet-close" id="closet-close" aria-label="닫기">✕</button>
+        </div>
+        <div class="closet-tabs" id="closet-tabs">
+          <button class="closet-tab on" data-who="dad">아빠</button>
+          <button class="closet-tab" data-who="mom">엄마</button>
+          <button class="closet-tab" data-who="baby">시아</button>
+        </div>
+        <div class="closet-grid" id="closet-grid"></div>
       </div>
     </section>
 
@@ -340,6 +376,11 @@
     el.addEventListener('pointerleave', up);
   }
   var FAMPOSE = {dad:0, mom:0, baby:0};
+  var FAMOUT = {dad:'casual', mom:'casual', baby:'casual'};
+  try {
+    var savedOut = JSON.parse(localStorage.getItem('famOutfit') || '{}') || {};
+    ['dad','mom','baby'].forEach(function(k){ if (typeof savedOut[k] === 'string') FAMOUT[k] = savedOut[k]; });
+  } catch (err) {}
   try {
     var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){
@@ -372,11 +413,14 @@
     return roomIdx === null ? ((dayNumber() % n) + n) % n : roomIdx;
   }
 
-  function famSrc(k){ return 'assets/fam_' + k + '_' + (FAMPOSE[k] + 1) + '.png'; }
+  function famSrc(k){
+    if (FAMOUT[k] && FAMOUT[k] !== 'casual') return 'assets/v3/' + k + '_' + FAMOUT[k] + '.webp';
+    return 'assets/fam_' + k + '_' + (FAMPOSE[k] + 1) + '.png';
+  }
 
   function renderFam(){
     ['dad','mom','baby'].forEach(function(k){
-      var fit = (FAM_FIT[k] || [1,1,1,1])[FAMPOSE[k]] || 1;
+      var fit = (FAMOUT[k] === 'casual') ? ((FAM_FIT[k] || [1,1,1,1])[FAMPOSE[k]] || 1) : 1;
       var a = document.getElementById('fam-' + k);
       if (a) {
         if (a.getAttribute('src') !== famSrc(k)) a.setAttribute('src', famSrc(k));
@@ -397,7 +441,10 @@
 
   function cycleFam(k){
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 4;
+    FAMOUT[k] = 'casual';
+    try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
     renderFam();
+    renderCloset();
     try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
   }
 
@@ -790,6 +837,58 @@
   ['dad','mom','baby'].forEach(function(k){
     var el = document.getElementById('frow-' + k);
     if (el) el.addEventListener('click', function(){ cycleFam(k); });
+  });
+
+  var OUTFITS = {
+    dad: [['casual','평상복'],['wild','광야의 요한'],['suit','정장'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']],
+    mom: [['casual','평상복'],['wild','광야의 요한'],['party','파티룩'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']],
+    baby:[['casual','평상복'],['wild','광야의 요한'],['party','파티룩'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']]
+  };
+  var closetWho = 'dad';
+
+  function outfitSrc(k, item){
+    return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp');
+  }
+
+  function renderCloset(){
+    var grid = document.getElementById('closet-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    OUTFITS[closetWho].forEach(function(o){
+      var d = document.createElement('div');
+      d.className = 'closet-item' + (FAMOUT[closetWho] === o[0] ? ' on' : '');
+      var im = document.createElement('img');
+      im.src = outfitSrc(closetWho, o[0]); im.alt = o[1]; im.loading = 'lazy';
+      var sp = document.createElement('span'); sp.textContent = o[1];
+      d.appendChild(im); d.appendChild(sp);
+      d.addEventListener('click', function(){
+        FAMOUT[closetWho] = o[0];
+        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
+        renderFam(); renderCloset();
+      });
+      grid.appendChild(d);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.closet-tab'), function(t){
+      t.classList.toggle('on', t.getAttribute('data-who') === closetWho);
+    });
+  }
+
+  function openCloset(on){
+    var c = document.getElementById('closet'), b = document.getElementById('closet-back');
+    if (!c || !b) return;
+    if (on) renderCloset();
+    c.classList.toggle('open', !!on);
+    b.classList.toggle('open', !!on);
+  }
+
+  var closetBtn = document.getElementById('closet-btn');
+  if (closetBtn) closetBtn.addEventListener('click', function(){ openCloset(true); });
+  var closetClose = document.getElementById('closet-close');
+  if (closetClose) closetClose.addEventListener('click', function(){ openCloset(false); });
+  var closetBack = document.getElementById('closet-back');
+  if (closetBack) closetBack.addEventListener('click', function(){ openCloset(false); });
+  Array.prototype.forEach.call(document.querySelectorAll('.closet-tab'), function(t){
+    t.addEventListener('click', function(){ closetWho = t.getAttribute('data-who'); renderCloset(); });
   });
 
   try {
