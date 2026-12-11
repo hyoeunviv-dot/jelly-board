@@ -299,7 +299,7 @@
     [49, 41, 22, 43]
   ];
 
-  var DATA = null, CURRENT = null, roomIdx = null, poseIdx = null;
+  var DATA = null, PLAN = null, CURRENT = null, roomIdx = null, poseIdx = null;
 
   var ROOMS = [
     {name:'성경방',     jl:60, jb:20.5},
@@ -537,46 +537,88 @@
   }
 
   function renderStory(){
-    if (!DATA || !DATA.stories || !DATA.stories.length) return;
-    var s = DATA.stories[storyIndex(DATA.stories.length)];
-    CURRENT = s;
-    document.getElementById('title').textContent = s.title;
-    document.getElementById('ref').textContent = s.ref;
+    if (!DATA) return;
+    var day = dayNumber();
+    var plan = (PLAN && PLAN.chapters) || [];
+    var t;
+    if (day <= 0) t = { f:1, b:'창세기', c:1, from:1, to:5 };
+    else if (day === 1) t = { f:1, b:'창세기', c:1, from:6, to:31 };
+    else {
+      var p = plan[Math.min(day - 1, plan.length - 1)];
+      if (!p) return;
+      t = { f:p.f, b:p.b, c:p.c, from:1, to:p.n };
+    }
+    var partial = (t.from > 1 || (plan.length && (function(){
+      var p = plan[Math.min(Math.max(day - 1, 0), plan.length - 1)];
+      return p && p.n !== t.to;
+    })()));
+    CURRENT = { title: t.b + ' ' + t.c + '장', ref: t.b + ' ' + t.c + ':' + t.from + '-' + t.to, verses: [] };
+    document.getElementById('title').textContent = CURRENT.title;
+    document.getElementById('ref').textContent = CURRENT.ref;
 
-    var box = document.getElementById('verses');
-    box.innerHTML = '';
-    s.verses.forEach(function(line){
-      var m = /^(\d+)\s+([\s\S]*)$/.exec(line);
-      var p = document.createElement('p');
-      if (m) {
+    loadBook(t.f, function(book){
+      var chapter = book.chapters[t.c - 1] || [];
+      var box = document.getElementById('verses');
+      box.innerHTML = '';
+      var lines = [];
+      for (var v = t.from; v <= Math.min(t.to, chapter.length); v++) {
+        var text = chapter[v-1] || '';
+        lines.push(v + ' ' + text);
+        var p = document.createElement('p');
         var n = document.createElement('span');
-        n.className = 'n';
-        n.textContent = m[1];
+        n.className = 'n'; n.textContent = v;
         p.appendChild(n);
-        p.appendChild(document.createTextNode(m[2]));
-      } else {
-        p.textContent = line;
+        p.appendChild(document.createTextNode(' ' + text));
+        box.appendChild(p);
       }
-      box.appendChild(p);
+      CURRENT.verses = lines;
+      renderNotes(t);
     });
 
+    document.getElementById('trans').textContent = (DATA.translation || '') + (((PLAN && PLAN.translation) ? '' : ''));
+    renderRoom();
+  }
+
+  var BIBLE = {};
+  function loadBook(f, cb){
+    if (BIBLE[f]) { cb(BIBLE[f]); return; }
+    fetch('data/bible/' + (f < 10 ? '0' + f : f) + '.json', { cache:'force-cache' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){ BIBLE[f] = d; cb(d); })
+      .catch(function(){
+        document.getElementById('verses').innerHTML = '<p>말씀을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>';
+      });
+  }
+
+  function renderNotes(t){
     var ul = document.getElementById('notes');
     ul.innerHTML = '';
-    (s.notes || []).forEach(function(note){
+    var match = null;
+    ((DATA && DATA.stories) || []).forEach(function(s){
+      var m = /^([가-힣0-9]+)\s*(\d+):/.exec(s.ref || '');
+      if (!m) return;
+      if (m[1] === t.b && +m[2] === t.c) match = s;
+    });
+    var notes = match && match.notes ? match.notes : [];
+    if (!notes.length) {
+      var plan = (PLAN && PLAN.chapters) || [];
+      var day = dayNumber();
+      var nx = plan[Math.min(day, plan.length - 1)];
+      notes = [{ h:'이어 읽기', t: (nx ? ('내일은 ' + nx.b + ' ' + nx.c + '장이에요. 오늘 읽은 말씀 바로 다음으로 이어집니다.') : '오늘 읽은 말씀 바로 다음으로 이어집니다.') }];
+    }
+    notes.forEach(function(note){
       var li = document.createElement('li');
       var h = document.createElement('h3');
       h.textContent = note.h;
       var p = document.createElement('p');
       p.textContent = note.t;
-      li.appendChild(h);
-      li.appendChild(p);
+      li.appendChild(h); li.appendChild(p);
       ul.appendChild(li);
     });
-
-    document.getElementById('trans').textContent = DATA.translation || '';
-    renderRoom();
-    document.getElementById('prayer').textContent = s.prayer || '';
-    document.getElementById('prayer-box').style.display = s.prayer ? '' : 'none';
+    var box = document.getElementById('prayer-box');
+    var pr = (match && match.prayer) || '';
+    document.getElementById('prayer').textContent = pr;
+    box.style.display = pr ? '' : 'none';
   }
 
   function dday(dateStr){
@@ -911,10 +953,13 @@
   bindPinch(document.getElementById('fam-mom'), 'mom');
   bindPinch(document.getElementById('fam-baby'), 'baby');
 
-  fetch('data.json?t=' + Date.now(), { cache:'no-store' })
-    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-    .then(function(d){
-      DATA = d;
+  Promise.all([
+    fetch('data.json?t=' + Date.now(), { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }),
+    fetch('data/plan.json', { cache:'force-cache' }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  ])
+    .then(function(res){
+      DATA = res[0];
+      PLAN = res[1];
       renderDate();
       renderStory();
       renderEntries();
