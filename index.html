@@ -248,6 +248,7 @@
           <button class="closet-tab on" data-who="dad">아빠</button>
           <button class="closet-tab" data-who="mom">엄마</button>
           <button class="closet-tab" data-who="baby">시아</button>
+          <button class="closet-tab" data-who="jesus">예수님</button>
         </div>
         <div class="closet-grid" id="closet-grid"></div>
       </div>
@@ -507,7 +508,7 @@
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
     var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=6';
-    var jsrc = 'assets/jc' + (p + 1) + '.png';
+    var jsrc = jSrc(p);
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
     if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
     applyRoom(r);
@@ -750,6 +751,8 @@
     var n = 8;
     var cur = poseIdx === null ? ((dayNumber() % n) + n) % n : poseIdx;
     poseIdx = (cur + 1) % n;
+    var hadOutfit = (JEOUT && JEOUT !== 'casual');
+    if (hadOutfit) { JEOUT = 'casual'; try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {} }
     var jc = document.getElementById('jesus-img');
     jc.style.opacity = '1';
     fadeSwap(jc, 'assets/jc' + (poseIdx + 1) + '.png');
@@ -902,11 +905,19 @@
   var OUTFITS = {
     dad: [['casual','평상복'],['wild','광야의 요한'],['suit','정장'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']],
     mom: [['casual','평상복'],['wild','광야의 요한'],['party','파티룩'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']],
-    baby:[['casual','평상복'],['wild','광야의 요한'],['party','파티룩'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']]
+    baby:[['casual','평상복'],['wild','광야의 요한'],['party','파티룩'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']],
+    jesus:[['casual','기본 옷'],['wild','광야의 요한'],['suit','정장'],['cyber','사이버펑크'],['bear','곰돌이'],['arcade','아케이드'],['boxing','복싱'],['swim','수영복'],['pj','잠옷']]
   };
+  var JEOUT = 'casual';
+  try { var jo = localStorage.getItem('jesusOutfit'); if (jo) JEOUT = jo; } catch (err) {}
+  function jSrc(p){
+    if (JEOUT && JEOUT !== 'casual') return 'assets/v3/jesus_' + JEOUT + '.webp';
+    return 'assets/jc' + (p + 1) + '.png';
+  }
   var closetWho = 'dad';
 
   function outfitSrc(k, item){
+    if (k === 'jesus') return item === 'casual' ? 'assets/jc1.png' : ('assets/v3/jesus_' + item + '.webp');
     return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp');
   }
 
@@ -916,12 +927,19 @@
     grid.innerHTML = '';
     OUTFITS[closetWho].forEach(function(o){
       var d = document.createElement('div');
-      d.className = 'closet-item' + (FAMOUT[closetWho] === o[0] ? ' on' : '');
+      var isJesus = closetWho === 'jesus';
+      d.className = 'closet-item' + (((isJesus ? JEOUT : FAMOUT[closetWho]) === o[0]) ? ' on' : '');
       var im = document.createElement('img');
       im.src = outfitSrc(closetWho, o[0]); im.alt = o[1]; im.loading = 'lazy';
       var sp = document.createElement('span'); sp.textContent = o[1];
       d.appendChild(im); d.appendChild(sp);
       d.addEventListener('click', function(){
+        if (isJesus) {
+          JEOUT = o[0];
+          try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {}
+          renderRoom(); renderCloset();
+          return;
+        }
         FAMOUT[closetWho] = o[0];
         try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
         renderFam(); renderCloset();
