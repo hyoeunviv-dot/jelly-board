@@ -393,6 +393,20 @@
     });
   } catch (err) {}
 
+  /* 옷 × 자세 조합 그림 목록. 아직 없는 조합은 그 옷을 입고 선 모습으로 보여 준다 */
+  var COMBO = {};
+  function loadCombos(){
+    fetch('assets/v3/combos.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(list){
+        if (!list || !list.length) return;
+        COMBO = {};
+        list.forEach(function(n){ COMBO[n] = 1; });
+        renderFam();
+      })
+      .catch(function(){});
+  }
+
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
   function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -418,16 +432,29 @@
     return roomIdx === null ? ((dayNumber() % n) + n) % n : roomIdx;
   }
 
+  function hasCombo(k, out, i){
+    return i === 0 || !!COMBO[k + '_' + out + '_p' + i];
+  }
   function famSrc(k){
-    if (FAMOUT[k] && FAMOUT[k] !== 'casual') return 'assets/v3/' + k + '_' + FAMOUT[k] + '.webp';
+    var out = FAMOUT[k] || 'casual';
     var i = FAMPOSE[k];
+    if (out !== 'casual') {
+      if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp';
+      return 'assets/v3/' + k + '_' + out + '.webp';
+    }
     if (i >= 4 && i < 4 + POSE_FILES.length) return 'assets/pose/' + k + '_' + POSE_FILES[i-4] + '.webp';
     return 'assets/fam_' + k + '_' + (Math.min(i,3) + 1) + '.png';
+  }
+  function famFit(k){
+    var out = FAMOUT[k] || 'casual';
+    var i = FAMPOSE[k];
+    if (out !== 'casual' && !hasCombo(k, out, i)) return 1;
+    return (FAM_FIT[k] || [1,1,1,1])[i] || 1;
   }
 
   function renderFam(){
     ['dad','mom','baby'].forEach(function(k){
-      var fit = (FAMOUT[k] === 'casual') ? ((FAM_FIT[k] || [1,1,1,1])[FAMPOSE[k]] || 1) : 1;
+      var fit = famFit(k);
       var a = document.getElementById('fam-' + k);
       if (a) {
         if (a.getAttribute('src') !== famSrc(k)) a.setAttribute('src', famSrc(k));
@@ -448,11 +475,9 @@
 
   function cycleFam(k){
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
-    FAMOUT[k] = 'casual';
-    try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
+    try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
     renderFam();
     renderCloset();
-    try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
   }
 
   function preloadFam(){
@@ -974,6 +999,7 @@
   } catch (err) {}
 
   renderFam();
+  loadCombos();
 
   renderRoom();
 
