@@ -110,6 +110,7 @@
   .label:after{content:'';flex:1;height:1px;background:var(--line)}
 
   .notes ul{list-style:none;margin:0;padding:0}
+  .ntitle{font-size:17px;font-weight:600;color:var(--ink);margin:-8px 0 18px;letter-spacing:-.2px;word-break:keep-all}
   .notes li{margin:0 0 16px;padding:0 0 0 14px;border-left:2px solid var(--gold-soft)}
   .notes h3{margin:0 0 3px;font-size:12px;color:var(--gold);letter-spacing:.08em;font-weight:600}
   .notes p{margin:0;font-size:14px;line-height:1.85;color:var(--ink-soft);
@@ -263,6 +264,7 @@
     <div class="divider"></div>
     <section class="block notes">
       <div class="label">해설</div>
+      <div class="ntitle" id="ntitle"></div>
       <ul id="notes"></ul>
       <div class="prayer" id="prayer-box">
         <span class="p-label">기도</span>
@@ -572,7 +574,7 @@
         box.appendChild(p);
       }
       CURRENT.verses = lines;
-      renderNotes(t);
+      loadNotes(t.f, function(){ renderNotes(t); });
     });
 
     document.getElementById('trans').textContent = (DATA.translation || '') + (((PLAN && PLAN.translation) ? '' : ''));
@@ -590,16 +592,25 @@
       });
   }
 
+  var NOTES = {};
+  function loadNotes(f, cb){
+    if (NOTES[f] !== undefined) { cb(); return; }
+    fetch('data/notes/' + (f < 10 ? '0' + f : f) + '.json', { cache:'force-cache' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){ NOTES[f] = d || {}; cb(); })
+      .catch(function(){ NOTES[f] = {}; cb(); });
+  }
+
   function renderNotes(t){
     var ul = document.getElementById('notes');
     ul.innerHTML = '';
-    var match = null;
+    var own = (NOTES[t.f] && NOTES[t.f][t.c]) ? NOTES[t.f][t.c] : null;    var match = null;
     ((DATA && DATA.stories) || []).forEach(function(s){
       var m = /^([가-힣0-9]+)\s*(\d+):/.exec(s.ref || '');
       if (!m) return;
       if (m[1] === t.b && +m[2] === t.c) match = s;
     });
-    var notes = match && match.notes ? match.notes : [];
+    var notes = (own && own.notes && own.notes.length) ? own.notes : (match && match.notes ? match.notes : []);
     if (!notes.length) {
       var plan = (PLAN && PLAN.chapters) || [];
       var day = dayNumber();
@@ -616,7 +627,8 @@
       ul.appendChild(li);
     });
     var box = document.getElementById('prayer-box');
-    var pr = (match && match.prayer) || '';
+    var pr = (own && own.prayer) || (match && match.prayer) || '';
+    document.getElementById('ntitle').textContent = (own && own.title) || (match && match.title) || '';
     document.getElementById('prayer').textContent = pr;
     box.style.display = pr ? '' : 'none';
   }
