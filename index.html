@@ -319,7 +319,9 @@
 
   var FAM_BASE_H = {dad:30, mom:27, baby:18};
   var FAM_ROW_H  = {dad:170, mom:158, baby:112};
-  var FAM_FIT    = {dad:[1,1,1,.82], mom:[1,1,1,1], baby:[1,1,.72,1]};
+  var FAM_FIT    = {dad:[1,1,1,.82,.72,1,1,1,1], mom:[1,1,1,1,.72,1,1,1,1], baby:[1,1,.72,1,.7,1,1,1,1]};
+  var POSE_FILES = ['sit','run','jump','pray','praise'];
+  var POSE_NAMES = ['서기·기본','손 흔들기','팔짱·포즈','앉기','앉기2','달리기','점프','기도','찬양'];
 
   /* 캐릭터별 확대·축소 (핀치) */
   var ZOOM = {jesus:1, dad:1, mom:1, baby:1};
@@ -384,7 +386,7 @@
   try {
     var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){
-      if (typeof savedPose[k] === 'number' && savedPose[k] >= 0 && savedPose[k] <= 3) FAMPOSE[k] = savedPose[k];
+      if (typeof savedPose[k] === 'number' && savedPose[k] >= 0 && savedPose[k] <= 8) FAMPOSE[k] = savedPose[k];
     });
   } catch (err) {}
 
@@ -415,7 +417,9 @@
 
   function famSrc(k){
     if (FAMOUT[k] && FAMOUT[k] !== 'casual') return 'assets/v3/' + k + '_' + FAMOUT[k] + '.webp';
-    return 'assets/fam_' + k + '_' + (FAMPOSE[k] + 1) + '.png';
+    var i = FAMPOSE[k];
+    if (i >= 4 && i < 4 + POSE_FILES.length) return 'assets/pose/' + k + '_' + POSE_FILES[i-4] + '.webp';
+    return 'assets/fam_' + k + '_' + (Math.min(i,3) + 1) + '.png';
   }
 
   function renderFam(){
@@ -440,7 +444,7 @@
   }
 
   function cycleFam(k){
-    FAMPOSE[k] = (FAMPOSE[k] + 1) % 4;
+    FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
     FAMOUT[k] = 'casual';
     try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
     renderFam();
@@ -450,8 +454,10 @@
 
   function preloadFam(){
     ['dad','mom','baby'].forEach(function(k){
-      var next = (FAMPOSE[k] + 1) % 4;
-      (new Image()).src = 'assets/fam_' + k + '_' + (next + 1) + '.png';
+      var next = (FAMPOSE[k] + 1) % 9;
+      var old = FAMPOSE[k]; FAMPOSE[k] = next;
+      (new Image()).src = famSrc(k);
+      FAMPOSE[k] = old;
     });
   }
 
