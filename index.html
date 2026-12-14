@@ -76,7 +76,7 @@
     transition:opacity .35s ease;z-index:5;white-space:nowrap}
   .drag-hint.show{opacity:1}
   @keyframes sway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-3px)}}
-  .refresh{position:absolute;right:2px;bottom:16px;width:34px;height:34px;padding:0;
+  .refresh{position:absolute;right:2px;top:4px;width:34px;height:34px;padding:0;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
     background:transparent;border:1px solid rgba(196,157,90,.35);border-radius:50%;
     color:#b08a4a;font-size:16px;line-height:1;-webkit-tap-highlight-color:transparent}
@@ -86,6 +86,20 @@
   .cross{font-size:22px;color:var(--gold);line-height:1;margin-bottom:10px}
   .brand{font-size:13px;letter-spacing:.22em;color:var(--muted)}
   .date{margin-top:8px;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+
+  .daynav{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;position:relative;z-index:2}
+  .dnav{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;
+    border:1px solid rgba(196,157,90,.35);background:rgba(255,252,246,.92);color:#8a6a3c;
+    font-family:inherit;font-size:12px;letter-spacing:-.1px;line-height:1.25;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(120,90,50,.08)}
+  .dnav:active{transform:scale(.97)}
+  .dnav.dim{opacity:.32;pointer-events:none}
+  .dnav.now{background:var(--gold-soft);border-color:var(--gold);color:var(--ink);font-weight:700}
+  .dnav .ar{font-size:14px;line-height:1;opacity:.7}
+  @media (prefers-color-scheme: dark){
+    .dnav{background:rgba(44,38,30,.92);color:var(--gold);box-shadow:none}
+    .dnav.now{color:var(--ink)}
+  }
 
   .story{text-align:center;padding:4px 0 6px}
   .story h1{font-size:19px;font-weight:600;letter-spacing:-.2px;margin:14px 0 6px;line-height:1.5}
@@ -214,6 +228,11 @@
     <div class="cross">✝</div>
     <div class="brand">오늘의 말씀</div>
     <div class="date" id="date"></div>
+    <div class="daynav" id="daynav">
+      <button class="dnav" id="prev-day" aria-label="전날 말씀"><span class="ar">‹</span><span id="prev-label">어제</span></button>
+      <button class="dnav now" id="today-day">오늘</button>
+      <button class="dnav" id="next-day" aria-label="다음날 말씀"><span id="next-label">내일</span><span class="ar">›</span></button>
+    </div>
     <button class="refresh" id="refresh" aria-label="새로고침">↻</button>
   </header>
 
@@ -303,6 +322,7 @@
   ];
 
   var DATA = null, PLAN = null, CURRENT = null, roomIdx = null, poseIdx = null;
+  var dayOffset = 0, MAX_AHEAD = 7;
 
   var ROOMS = [
     {name:'성경방',     jl:60, jb:20.5},
@@ -425,6 +445,27 @@
 
   function dayNumber(){
     return Math.round((slotDate() - EPOCH) / DAY);
+  }
+
+  function viewDay(){ return dayNumber() + dayOffset; }
+
+  function slotDateShift(off){
+    var d = slotDate();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (off || 0));
+  }
+
+  function lastDay(){
+    return (PLAN && PLAN.chapters) ? PLAN.chapters.length : 1189;
+  }
+
+  function goDay(off){
+    if (dayNumber() + off < 0) off = -dayNumber();
+    if (off > MAX_AHEAD) off = MAX_AHEAD;
+    if (dayNumber() + off > lastDay()) off = lastDay() - dayNumber();
+    if (off === dayOffset) return;
+    dayOffset = off;
+    renderDate();
+    renderStory(true);
   }
 
   function currentRoom(){
@@ -558,15 +599,36 @@
 
   var WEEKS = ['일','월','화','수','목','금','토'];
 
-  function renderDate(){
-    var d = new Date();
-    document.getElementById('date').textContent =
-      (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEKS[d.getDay()] + '요일';
+  function shortDate(d){
+    return (d.getMonth()+1) + '.' + d.getDate() + ' (' + WEEKS[d.getDay()] + ')';
   }
 
-  function renderStory(){
+  function renderNav(){
+    var p = document.getElementById('prev-day'), n = document.getElementById('next-day');
+    if (!p || !n) return;
+    document.getElementById('prev-label').textContent = shortDate(slotDateShift(dayOffset - 1));
+    document.getElementById('next-label').textContent = shortDate(slotDateShift(dayOffset + 1));
+    p.classList.toggle('dim', dayNumber() + dayOffset - 1 < 0);
+    n.classList.toggle('dim', dayOffset >= MAX_AHEAD || dayNumber() + dayOffset + 1 > lastDay());
+    var t = document.getElementById('today-day');
+    t.textContent = dayOffset === 0 ? '오늘' : '오늘로';
+    t.classList.toggle('now', dayOffset === 0);
+  }
+
+  function renderDate(){
+    var d = slotDateShift(dayOffset);
+    var txt = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEKS[d.getDay()] + '요일';
+    if (dayOffset === -1) txt += ' · 어제';
+    else if (dayOffset === 1) txt += ' · 내일';
+    else if (dayOffset < 0) txt += ' · ' + (-dayOffset) + '일 전';
+    else if (dayOffset > 0) txt += ' · ' + dayOffset + '일 뒤';
+    document.getElementById('date').textContent = txt;
+    renderNav();
+  }
+
+  function renderStory(keepRoom){
     if (!DATA) return;
-    var day = dayNumber();
+    var day = viewDay();
     var plan = (PLAN && PLAN.chapters) || [];
     var t;
     if (day <= 0) t = { f:1, b:'창세기', c:1, from:1, to:5 };
@@ -604,7 +666,7 @@
     });
 
     document.getElementById('trans').textContent = (DATA.translation || '') + (((PLAN && PLAN.translation) ? '' : ''));
-    renderRoom();
+    if (!keepRoom) renderRoom();
   }
 
   var BIBLE = {};
@@ -639,9 +701,13 @@
     var notes = (own && own.notes && own.notes.length) ? own.notes : (match && match.notes ? match.notes : []);
     if (!notes.length) {
       var plan = (PLAN && PLAN.chapters) || [];
-      var day = dayNumber();
-      var nx = plan[Math.min(day, plan.length - 1)];
-      notes = [{ h:'이어 읽기', t: (nx ? ('내일은 ' + nx.b + ' ' + nx.c + '장이에요. 오늘 읽은 말씀 바로 다음으로 이어집니다.') : '오늘 읽은 말씀 바로 다음으로 이어집니다.') }];
+      var vd = viewDay();
+      if (dayOffset > 0) {
+        notes = [{ h:'해설', t:'이날 해설은 아직 준비 중이에요. 매일 새벽에 다음 날 해설이 한 장씩 채워져요.' }];
+      } else {
+        var nx = plan[Math.min(vd, plan.length - 1)];
+        notes = [{ h:'이어 읽기', t: (nx ? ((dayOffset < 0 ? '그다음 날은 ' : '내일은 ') + nx.b + ' ' + nx.c + '장이에요. 오늘 읽은 말씀 바로 다음으로 이어집니다.') : '오늘 읽은 말씀 바로 다음으로 이어집니다.') }];
+      }
     }
     notes.forEach(function(note){
       var li = document.createElement('li');
@@ -747,6 +813,7 @@
 
   function scheduleNext(){
     setTimeout(function(){
+      dayOffset = 0;
       renderDate();
       renderStory();
       renderEntries();
@@ -758,6 +825,10 @@
     this.classList.add('spin');
     setTimeout(function(){ location.reload(); }, 120);
   });
+
+  document.getElementById('prev-day').addEventListener('click', function(){ goDay(dayOffset - 1); });
+  document.getElementById('next-day').addEventListener('click', function(){ goDay(dayOffset + 1); });
+  document.getElementById('today-day').addEventListener('click', function(){ goDay(0); });
 
   function sparkleAt(x, y){
     var frame = document.querySelector('.room-frame');
