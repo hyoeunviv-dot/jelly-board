@@ -277,6 +277,20 @@
     color:var(--red);border:1px solid var(--red-line);border-radius:999px;padding:2px 9px;
     margin-bottom:6px;background:#FFFBF4}
   .verse-item p{margin:0;font-size:13.5px;line-height:1.95;color:var(--ink-soft);letter-spacing:-.15px;word-break:keep-all}
+  .verse-item{cursor:pointer}
+  .verse-item:active{background:#FFFBF4}
+  .verse-item .vtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .verse-item .vtop .vref{margin-bottom:0}
+  .verse-item .vchap{flex:none;font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .chap-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 8px;
+    border-bottom:1px dashed var(--line);margin-bottom:6px}
+  .chap-back{border:1px solid var(--red-line);background:#FFFBF4;color:var(--red-deep);border-radius:999px;
+    padding:5px 11px;font-size:11px;font-family:inherit;cursor:pointer}
+  .chap-note{font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+  .cv{display:flex;gap:8px;padding:4px;border-radius:8px;font-size:13.5px;line-height:1.9;
+    color:var(--ink-soft);letter-spacing:-.15px;word-break:keep-all}
+  .cv .num{flex:none;min-width:17px;text-align:right;font-size:10px;font-weight:700;color:var(--red);padding-top:6px}
+  .cv.hl{background:#FBE9E5}
   .verse-credit{font-size:9.5px;color:var(--muted);text-align:center;padding-top:8px;letter-spacing:.04em}
 
   /* 응모 현황 */
@@ -382,7 +396,7 @@
           <button class="verse-close" id="verse-close" aria-label="닫기">✕</button>
         </div>
         <div class="verse-list" id="verse-list"></div>
-        <div class="verse-credit">본문 · 개역한글</div>
+        <div class="verse-credit">본문 · PLAY X 번역 (CC BY 4.0)</div>
       </div>
     </section>
 
@@ -1263,16 +1277,96 @@
       theme.verses.forEach(function(v){
         var item = document.createElement('div');
         item.className = 'verse-item';
+        item.setAttribute('role', 'button');
+        item.setAttribute('tabindex', '0');
+        var top = document.createElement('div');
+        top.className = 'vtop';
         var ref = document.createElement('span');
         ref.className = 'vref';
         ref.textContent = v.ref;
+        var more = document.createElement('span');
+        more.className = 'vchap';
+        more.textContent = (v.ch || '') + '장 전체 ›';
+        top.appendChild(ref);
+        top.appendChild(more);
         var p = document.createElement('p');
         p.textContent = v.text;
-        item.appendChild(ref);
+        item.appendChild(top);
         item.appendChild(p);
+        item.addEventListener('click', function(){ openChapter(v, id); });
         list.appendChild(item);
       });
       list.scrollTop = 0;
+    });
+  }
+
+  var CHAPTERS = null, chapBusy = false;
+  function loadChapters(done){
+    if (CHAPTERS) return done(CHAPTERS);
+    if (chapBusy) return;
+    chapBusy = true;
+    fetch('data/chapters.json')
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){ CHAPTERS = j; chapBusy = false; done(j); })
+      .catch(function(){ chapBusy = false; done(null); });
+  }
+  function themeName(id){
+    var name = '말씀 모음';
+    if (THEMES && THEMES.themes) THEMES.themes.forEach(function(t){ if (t.id === id) name = t.emoji + ' ' + t.name; });
+    return name;
+  }
+  function openChapter(v, themeId){
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!list) return;
+    list.innerHTML = '<div class="verse-item"><p>장을 불러오는 중…</p></div>';
+    loadChapters(function(j){
+      var c = j && j.chapters ? j.chapters[(v.bk || '') + '|' + v.ch] : null;
+      var back = document.createElement('button');
+      back.className = 'chap-back';
+      back.textContent = '‹ ' + themeName(themeId);
+      back.addEventListener('click', function(){ openVerseSheet(themeId); });
+      if (!c) {
+        list.innerHTML = '';
+        var fail = document.createElement('div');
+        fail.className = 'verse-item';
+        var fp = document.createElement('p');
+        fp.textContent = '이 장은 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+        fail.appendChild(fp);
+        fail.appendChild(back);
+        list.appendChild(fail);
+        return;
+      }
+      title.textContent = c.b + ' ' + c.c + '장';
+      sub.textContent = v.v1 + (v.v2 > v.v1 ? '-' + v.v2 : '') + '절 · 장 전체 보기';
+      list.innerHTML = '';
+      var bar = document.createElement('div');
+      bar.className = 'chap-bar';
+      var note = document.createElement('span');
+      note.className = 'chap-note';
+      note.textContent = 'PLAY X 번역';
+      bar.appendChild(back);
+      bar.appendChild(note);
+      list.appendChild(bar);
+      var first = null;
+      c.v.forEach(function(text, i){
+        var n = i + 1;
+        var row = document.createElement('div');
+        row.className = 'cv' + (n >= v.v1 && n <= v.v2 ? ' hl' : '');
+        var num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = n;
+        var tx = document.createElement('span');
+        tx.className = 'tx';
+        tx.textContent = text;
+        row.appendChild(num);
+        row.appendChild(tx);
+        list.appendChild(row);
+        if (!first && n === v.v1) first = row;
+      });
+      list.scrollTop = 0;
+      if (first) list.scrollTop = Math.max(0, first.offsetTop - 90);
     });
   }
   function closeVerseSheet(){
