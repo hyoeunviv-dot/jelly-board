@@ -334,15 +334,15 @@
   var dayOffset = 0, MAX_AHEAD = 7;
 
   var ROOMS = [
-    {name:'성경방',     jl:60, jb:20.5},
-    {name:'스위스',     jl:60, jb:15},
-    {name:'숲속',       jl:60, jb:15},
-    {name:'가든',      jl:60, jb:12},
-    {name:'구름 위',    jl:60, jb:29.5},
-    {name:'광야',       jl:60, jb:12},
-    {name:'바다 속',    jl:60, jb:15},
-    {name:'알래스카',   jl:60, jb:15},
-    {name:'크리스마스', jl:60, jb:15}
+    {name:'성경방',     bg:1,  jl:60, jb:20.5},
+    {name:'스위스',     bg:2,  jl:60, jb:15},
+    {name:'숲속',       bg:3,  jl:60, jb:15},
+    {name:'가든',       bg:4,  jl:60, jb:12},
+    {name:'포근한 방',  bg:10, jl:55, jb:15},
+    {name:'광야',       bg:6,  jl:60, jb:12},
+    {name:'바다 속',    bg:7,  jl:60, jb:15},
+    {name:'알래스카',   bg:8,  jl:60, jb:15},
+    {name:'크리스마스', bg:9,  jl:60, jb:15}
   ];
   var FAM = [['dad',26,1.4],['mom',13,0.8],['baby',37,0.2]];
   var famPos = {};
@@ -352,7 +352,7 @@
 
   var FAM_BASE_H = {dad:30, mom:27, baby:18};
   var FAM_ROW_H  = {dad:170, mom:158, baby:112};
-  var FAM_FIT    = {dad:[1,1,1,.82,.72,1,1,1,1], mom:[1,1,1,1,.72,1,1,1,1], baby:[1,1,.72,1,.7,1,1,1,1]};
+  var FAM_FIT    = {dad:[1,1,1,.82,1,1,1,1,1], mom:[1,1,1,1,1,1,1,1,1], baby:[1,1,.72,1,1,1,1,1,1]};
   var POSE_FILES = ['sit','run','jump','pray','praise'];
   var POSE_NAMES = ['서기·기본','손 흔들기','팔짱·포즈','앉기','앉기2','달리기','점프','기도','찬양'];
 
@@ -537,11 +537,20 @@
     }
   }
 
+  function hop(el){
+    if (!el || !el.animate) return;
+    try {
+      el.animate([{ transform:'translateY(0)' }, { transform:'translateY(-7%)' }, { transform:'translateY(0)' }],
+        { duration: 240, easing:'ease-out' });
+    } catch (err) {}
+  }
+
   function cycleFam(k){
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
     try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
     renderFam();
     renderCloset();
+    hop(document.getElementById('fam-' + k));
   }
 
   function preloadFam(){
@@ -600,7 +609,7 @@
     var p = poseIdx === null ? ((dayNumber() % 8) + 8) % 8 : poseIdx;
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
-    var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=6';
+    var bsrc = 'assets/bg' + (ROOMS[r].bg || (r + 1)) + '.jpg?v=6';
     var jsrc = jSrc(p);
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
     if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
@@ -879,6 +888,7 @@
     var jc = document.getElementById('jesus-img');
     jc.style.opacity = '1';
     fadeSwap(jc, 'assets/jc' + (poseIdx + 1) + '.png');
+    hop(jc);
     if (x != null) sparkleAt(x, y);
   }
 
@@ -934,13 +944,13 @@
 
   document.getElementById('room-btn').addEventListener('click', function(){
     roomIdx = (currentRoom() + 1) % ROOMS.length;
-    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=6');
+    fadeSwap(document.getElementById('room-img'), 'assets/bg' + (ROOMS[roomIdx].bg || (roomIdx + 1)) + '.jpg?v=6');
     applyRoom(roomIdx);
     try { localStorage.setItem('roomIdx', String(roomIdx)); } catch (err) {}
   });
 
   window.addEventListener('load', function(){
-    for (var i = 1; i <= 9; i++) (new Image()).src = 'assets/bg' + i + '.jpg?v=6';
+    ROOMS.forEach(function(R){ (new Image()).src = 'assets/bg' + R.bg + '.jpg?v=6'; });
     for (var i = 1; i <= 8; i++) (new Image()).src = 'assets/jc' + i + '.png';
   });
 
