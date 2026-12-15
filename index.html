@@ -77,6 +77,9 @@
   .drag-hint.show{opacity:1}
   .snow{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;display:none}
   .snow.on{display:block}
+  .fam-toast{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);
+    background:rgba(50,38,22,.84);color:#fff;font-size:12px;letter-spacing:-.1px;
+    padding:7px 13px;border-radius:999px;z-index:6;pointer-events:none;white-space:nowrap}
   .snow .flake{position:absolute;top:-8%;border-radius:50%;background:rgba(255,255,255,.95);
     box-shadow:0 0 6px rgba(255,255,255,.55);
     animation:snowFall linear infinite, snowSway ease-in-out infinite alternate}
@@ -545,12 +548,26 @@
     } catch (err) {}
   }
 
+  function famHint(msg){
+    var frame = document.querySelector('.room-frame');
+    if (!frame) return;
+    var old = frame.querySelector('.fam-toast');
+    if (old) old.remove();
+    var d = document.createElement('div');
+    d.className = 'fam-toast';
+    d.textContent = msg;
+    frame.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.remove(); }, 2100);
+  }
+
   function cycleFam(k){
+    var before = famSrc(k);
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
     try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
     renderFam();
     renderCloset();
     hop(document.getElementById('fam-' + k));
+    if (famSrc(k) === before) famHint('이 옷은 자세 그림이 아직 없어서 그대로예요');
   }
 
   function preloadFam(){
@@ -887,7 +904,7 @@
     if (hadOutfit) { JEOUT = 'casual'; try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {} }
     var jc = document.getElementById('jesus-img');
     jc.style.opacity = '1';
-    fadeSwap(jc, 'assets/jc' + (poseIdx + 1) + '.png');
+    jc.setAttribute('src', 'assets/jc' + (poseIdx + 1) + '.png');
     hop(jc);
     if (x != null) sparkleAt(x, y);
   }
