@@ -588,7 +588,7 @@
     var btn = document.getElementById('room-btn');
     if (btn) btn.textContent = '🎨 ' + R.name;
     var snow = document.getElementById('snow');
-    if (snow) snow.classList.toggle('on', r === XMAS_ROOM);
+    if (snow) snow.classList.add('on');
     placeFamily(R.jb);
   }
 
@@ -934,6 +934,7 @@
     roomIdx = (currentRoom() + 1) % ROOMS.length;
     fadeSwap(document.getElementById('room-img'), 'assets/bg' + (roomIdx + 1) + '.jpg?v=6');
     applyRoom(roomIdx);
+    try { localStorage.setItem('roomIdx', String(roomIdx)); } catch (err) {}
   });
 
   window.addEventListener('load', function(){
@@ -1112,6 +1113,12 @@
   renderFam();
   loadCombos();
   makeSnow();
+
+  /* 마지막으로 고른 방을 기억해 두었다가 그 방으로 연다 */
+  try {
+    var sr = parseInt(localStorage.getItem('roomIdx'), 10);
+    if (!isNaN(sr) && sr >= 0 && sr < ROOMS.length) roomIdx = sr;
+  } catch (err) {}
 
   renderRoom();
 
