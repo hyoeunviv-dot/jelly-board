@@ -257,6 +257,20 @@
   .theme-chip:active{background:#FBE9E5}
   .theme-chip.on{background:var(--red);color:#FFF8F1;font-weight:700;box-shadow:0 4px 10px rgba(150,40,32,.18)}
 
+  .bible-sec{margin:0 0 12px}
+  .bible-sec h3{margin:0 0 6px;font-size:10.5px;letter-spacing:.2em;color:var(--red);font-weight:700}
+  .bible-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .bible-btn{border:1px solid var(--line);border-radius:10px;background:var(--paper-2);padding:9px 4px;
+    font-family:inherit;font-size:11px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;-webkit-tap-highlight-color:transparent}
+  .bible-btn:active{background:#FBE9E5}
+  .chg-grid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
+  .chg-grid .bible-btn{font-size:12px;padding:8px 0;text-align:center}
+  .chap-nav{display:flex;gap:8px;margin:12px 0 6px;position:sticky;bottom:0;background:var(--card);padding:8px 0 4px}
+  .chap-nav button{flex:1;border:1px solid var(--red-line);background:#FFFBF4;color:var(--red-deep);
+    border-radius:12px;padding:10px 0;font-family:inherit;font-size:12px;cursor:pointer}
+  .chap-nav button:disabled{opacity:.35}
+
   .verse-back{position:fixed;inset:0;background:rgba(110,30,26,.32);z-index:65;opacity:0;pointer-events:none;transition:opacity .26s}
   .verse-back.open{opacity:1;pointer-events:auto}
   .verse-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);
@@ -387,6 +401,7 @@
         <button class="theme-chip" data-theme="peace"><span class="em">🕊️</span>평안</button>
         <button class="theme-chip" data-theme="love"><span class="em">❤️</span>사랑</button>
         <button class="theme-chip" data-theme="hyoeun"><span class="em">🎀</span>효은</button>
+        <button class="theme-chip" data-theme="bible"><span class="em">📖</span>성경</button>
       </div>
       <div class="verse-back" id="verse-back"></div>
       <div class="verse-sheet" id="verse-sheet" role="dialog" aria-modal="true" aria-labelledby="verse-title">
@@ -1332,6 +1347,42 @@
     if (THEMES && THEMES.themes) THEMES.themes.forEach(function(t){ if (t.id === id) name = t.emoji + ' ' + t.name; });
     return name;
   }
+  function chapterBar(list, label, onBack, noteText){
+    var bar = document.createElement('div');
+    bar.className = 'chap-bar';
+    var back = document.createElement('button');
+    back.className = 'chap-back';
+    back.textContent = '‹ ' + label;
+    back.addEventListener('click', onBack);
+    var note = document.createElement('span');
+    note.className = 'chap-note';
+    note.textContent = noteText || 'PLAY X 번역';
+    bar.appendChild(back);
+    bar.appendChild(note);
+    list.appendChild(bar);
+    return bar;
+  }
+  function chapterRows(list, verses, v1, v2){
+    var whole = (v1 === 1 && v2 === verses.length);
+    var first = null;
+    verses.forEach(function(text, i){
+      var n = i + 1;
+      var row = document.createElement('div');
+      row.className = 'cv' + (!whole && n >= v1 && n <= v2 ? ' hl' : '');
+      var num = document.createElement('span');
+      num.className = 'num';
+      num.textContent = n;
+      var tx = document.createElement('span');
+      tx.className = 'tx';
+      tx.textContent = text;
+      row.appendChild(num);
+      row.appendChild(tx);
+      list.appendChild(row);
+      if (!first && n === v1) first = row;
+    });
+    list.scrollTop = 0;
+    if (first && !whole) list.scrollTop = Math.max(0, first.offsetTop - 70);
+  }
   function openChapter(v, themeId){
     var list = document.getElementById('verse-list');
     var title = document.getElementById('verse-title');
@@ -1340,10 +1391,6 @@
     list.innerHTML = '<div class="verse-item"><p>장을 불러오는 중…</p></div>';
     loadChapters(function(j){
       var c = j && j.chapters ? j.chapters[(v.bk || '') + '|' + v.ch] : null;
-      var back = document.createElement('button');
-      back.className = 'chap-back';
-      back.textContent = '‹ ' + themeName(themeId);
-      back.addEventListener('click', function(){ openVerseSheet(themeId); });
       if (!c) {
         list.innerHTML = '';
         var fail = document.createElement('div');
@@ -1351,8 +1398,8 @@
         var fp = document.createElement('p');
         fp.textContent = '이 장은 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
         fail.appendChild(fp);
-        fail.appendChild(back);
         list.appendChild(fail);
+        chapterBar(list, themeName(themeId), function(){ openVerseSheet(themeId); });
         return;
       }
       title.textContent = c.b + ' ' + c.c + '장';
@@ -1360,33 +1407,137 @@
       sub.textContent = whole ? '장 전체 · PLAY X 번역'
         : (v.v1 + (v.v2 > v.v1 ? '-' + v.v2 : '') + '절 · 장 전체 보기');
       list.innerHTML = '';
-      var bar = document.createElement('div');
-      bar.className = 'chap-bar';
-      var note = document.createElement('span');
-      note.className = 'chap-note';
-      note.textContent = 'PLAY X 번역';
-      bar.appendChild(back);
-      bar.appendChild(note);
-      list.appendChild(bar);
-      var first = null;
-      c.v.forEach(function(text, i){
-        var n = i + 1;
-        var row = document.createElement('div');
-        row.className = 'cv' + (!whole && n >= v.v1 && n <= v.v2 ? ' hl' : '');
-        var num = document.createElement('span');
-        num.className = 'num';
-        num.textContent = n;
-        var tx = document.createElement('span');
-        tx.className = 'tx';
-        tx.textContent = text;
-        row.appendChild(num);
-        row.appendChild(tx);
-        list.appendChild(row);
-        if (!first && n === v.v1) first = row;
-      });
-      list.scrollTop = 0;
-      if (first && !whole) list.scrollTop = Math.max(0, first.offsetTop - 70);
+      chapterBar(list, themeName(themeId), function(){ openVerseSheet(themeId); });
+      chapterRows(list, c.v, v.v1, v.v2);
     });
+  }
+
+  /* 성경 전체 보기 */
+  function bibleBooks(){
+    var seen = {}, out = [];
+    ((PLAN && PLAN.chapters) || []).forEach(function(e){
+      if (!seen[e.f]) { seen[e.f] = {f: e.f, b: e.b, chs: []}; out.push(seen[e.f]); }
+      seen[e.f].chs.push(e.c);
+    });
+    return out;
+  }
+  function openBible(){
+    var sheet = document.getElementById('verse-sheet');
+    var back = document.getElementById('verse-back');
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!sheet || !list) return;
+    sheet.classList.add('open');
+    if (back) back.classList.add('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(c){
+      c.classList.toggle('on', c.getAttribute('data-theme') === 'bible');
+    });
+    title.textContent = '📖 성경';
+    sub.textContent = '전체 성경 · PLAY X 번역';
+    list.innerHTML = '<div class="verse-item"><p>성경을 불러오는 중…</p></div>';
+    if (!bibleBooks().length) {
+      fetch('data/plan.json', { cache: 'force-cache' })
+        .then(function(r){ return r.json(); })
+        .then(function(j){ PLAN = PLAN || j; paint(); })
+        .catch(function(){ list.innerHTML = '<div class="verse-item"><p>성경 목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p></div>'; });
+      return;
+    }
+    paint();
+    function paint(){
+      var all = bibleBooks();
+      var ot = all.filter(function(b){ return b.f <= 39; });
+      var nt = all.filter(function(b){ return b.f > 39; });
+      list.innerHTML = '';
+      bookSection(list, '구약 · ' + ot.length + '권', ot);
+      bookSection(list, '신약 · ' + nt.length + '권', nt);
+      list.scrollTop = 0;
+    }
+  }
+  function bookSection(list, label, books){
+    var sec = document.createElement('div');
+    sec.className = 'bible-sec';
+    var h = document.createElement('h3');
+    h.textContent = label;
+    sec.appendChild(h);
+    var grid = document.createElement('div');
+    grid.className = 'bible-grid';
+    books.forEach(function(b){
+      var btn = document.createElement('button');
+      btn.className = 'bible-btn';
+      btn.textContent = b.b;
+      btn.addEventListener('click', function(){ openBookChapters(b); });
+      grid.appendChild(btn);
+    });
+    sec.appendChild(grid);
+    list.appendChild(sec);
+  }
+  function openBookChapters(book){
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!list) return;
+    title.textContent = book.b;
+    sub.textContent = '장을 골라 주세요 · ' + book.chs.length + '장';
+    list.innerHTML = '';
+    chapterBar(list, '성경', openBible, book.chs.length + '장');
+    var grid = document.createElement('div');
+    grid.className = 'bible-grid chg-grid';
+    book.chs.forEach(function(c){
+      var btn = document.createElement('button');
+      btn.className = 'bible-btn';
+      btn.textContent = c;
+      btn.addEventListener('click', function(){ openBibleChapter(book, c); });
+      grid.appendChild(btn);
+    });
+    list.appendChild(grid);
+    list.scrollTop = 0;
+  }
+  function openBibleChapter(book, ch){
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!list) return;
+    title.textContent = book.b + ' ' + ch + '장';
+    sub.textContent = 'PLAY X 번역';
+    list.innerHTML = '<div class="verse-item"><p>장을 불러오는 중…</p></div>';
+    loadBibleBook(book.f, function(bk){
+      var verses = bk && bk.chapters ? bk.chapters[ch - 1] : null;
+      if (!verses) {
+        list.innerHTML = '';
+        var fail = document.createElement('div');
+        fail.className = 'verse-item';
+        var fp = document.createElement('p');
+        fp.textContent = '이 장은 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';
+        fail.appendChild(fp);
+        list.appendChild(fail);
+        chapterBar(list, book.b, function(){ openBookChapters(book); });
+        return;
+      }
+      list.innerHTML = '';
+      chapterBar(list, book.b, function(){ openBookChapters(book); }, 'PLAY X 번역');
+      chapterRows(list, verses, 0, 0);
+      var nav = document.createElement('div');
+      nav.className = 'chap-nav';
+      var prev = document.createElement('button');
+      prev.textContent = '‹ 이전 장';
+      prev.disabled = ch <= 1;
+      prev.addEventListener('click', function(){ if (ch > 1) openBibleChapter(book, ch - 1); });
+      var next = document.createElement('button');
+      next.textContent = '다음 장 ›';
+      next.disabled = ch >= book.chs.length;
+      next.addEventListener('click', function(){ if (ch < book.chs.length) openBibleChapter(book, ch + 1); });
+      nav.appendChild(prev);
+      nav.appendChild(next);
+      list.appendChild(nav);
+    });
+  }
+  function loadBibleBook(f, cb){
+    if (BIBLE[f]) { cb(BIBLE[f]); return; }
+    fetch('data/bible/' + (f < 10 ? '0' + f : f) + '.json', { cache: 'force-cache' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){ BIBLE[f] = d; cb(d); })
+      .catch(function(){ cb(null); });
   }
   function closeVerseSheet(){
     var sheet = document.getElementById('verse-sheet');
@@ -1396,7 +1547,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(c){ c.classList.remove('on'); });
   }
   Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(chip){
-    chip.addEventListener('click', function(){ openVerseSheet(chip.getAttribute('data-theme')); });
+    chip.addEventListener('click', function(){
+      var id = chip.getAttribute('data-theme');
+      if (id === 'bible') openBible();
+      else openVerseSheet(id);
+    });
   });
   var verseClose = document.getElementById('verse-close');
   if (verseClose) verseClose.addEventListener('click', closeVerseSheet);
