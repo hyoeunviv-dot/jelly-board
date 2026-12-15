@@ -559,11 +559,13 @@
       if (!el) return;
       var p = famPos[f[0]];
       /* 처음 한 번만 기본 자리에서 정하고, 그 뒤로는 방을 바꾸어도 자리를 지킨다 */
-      if (!(p && typeof p.l === 'number' && typeof p.b === 'number')) {
+      if (!(p && typeof p.l === 'number' && typeof p.b === 'number' && isFinite(p.l) && isFinite(p.b))) {
         p = { l: f[1], b: +(base + f[2]).toFixed(1) };
-        famPos[f[0]] = p;
-        try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
       }
+      /* 화면 밖으로 나가 버린 자리는 안으로 당겨 온다 */
+      p = { l: Math.max(10, Math.min(90, p.l)), b: Math.max(0, Math.min(72, p.b)) };
+      famPos[f[0]] = p;
+      try { localStorage.setItem('famPos', JSON.stringify(famPos)); } catch (err) {}
       el.style.left = p.l + '%';
       el.style.bottom = p.b + '%';
     });
@@ -993,8 +995,8 @@
         var fr = grab.fr;
         var l = ((e.clientX - grab.dx) - fr.left) / fr.width * 100;
         var b = (fr.bottom - (e.clientY - grab.dy)) / fr.height * 100;
-        l = Math.max(6, Math.min(94, l));
-        b = Math.max(0, Math.min(78, b));
+        l = Math.max(10, Math.min(90, l));
+        b = Math.max(0, Math.min(72, b));
         el.style.left = l.toFixed(1) + '%';
         el.style.bottom = b.toFixed(1) + '%';
       });
@@ -1109,6 +1111,27 @@
       box.appendChild(f);
     }
   }
+
+  /* 저장값이 깨졌을 때(없는 옷, 이상한 자세) 스스로 되돌린다 */
+  ['dad','mom','baby'].forEach(function(k){
+    var ok = OUTFITS[k].some(function(o){ return o[0] === FAMOUT[k]; });
+    if (!ok) FAMOUT[k] = 'casual';
+    if (!(FAMPOSE[k] >= 0 && FAMPOSE[k] < 9)) FAMPOSE[k] = 0;
+  });
+  try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
+
+  /* 그림이 안 불러와져 안 보이면 평상복으로 돌린다 */
+  ['dad','mom','baby'].forEach(function(k){
+    [document.getElementById('fam-' + k), document.getElementById('frow-' + k)].forEach(function(im){
+      if (!im || !im.addEventListener) return;
+      im.addEventListener('error', function(){
+        if (FAMOUT[k] === 'casual' && FAMPOSE[k] === 0) return;
+        FAMOUT[k] = 'casual'; FAMPOSE[k] = 0;
+        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
+        renderFam(); renderCloset();
+      });
+    });
+  });
 
   renderFam();
   loadCombos();
