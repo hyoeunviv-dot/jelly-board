@@ -242,6 +242,43 @@
   .closet-item.on{border-color:var(--red);box-shadow:inset 0 0 0 2px #F4DAD6}
   .closet-item.on span{color:var(--red-deep);font-weight:700}
 
+  /* 말씀 모음 */
+  .themes{margin-top:16px}
+  .theme-head{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:0 0 8px}
+  .theme-label{font-size:11px;letter-spacing:.24em;color:var(--red);font-weight:700}
+  .theme-sub{font-size:8.5px;letter-spacing:.18em;color:var(--muted);font-weight:600}
+  .theme-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 2px;padding:5px 6px;
+    background:var(--card);border:1.5px solid var(--red-line);border-radius:18px;
+    box-shadow:0 3px 10px rgba(150,40,32,.06)}
+  .theme-chip{flex:none;display:flex;align-items:center;gap:4px;padding:6px 11px;border-radius:999px;
+    border:0;background:transparent;color:var(--red-deep);font-family:inherit;font-size:12px;
+    letter-spacing:-.1px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .theme-chip .em{font-size:13px;line-height:1}
+  .theme-chip:active{background:#FBE9E5}
+  .theme-chip.on{background:var(--red);color:#FFF8F1;font-weight:700;box-shadow:0 4px 10px rgba(150,40,32,.18)}
+
+  .verse-back{position:fixed;inset:0;background:rgba(110,30,26,.32);z-index:65;opacity:0;pointer-events:none;transition:opacity .26s}
+  .verse-back.open{opacity:1;pointer-events:auto}
+  .verse-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);
+    border-top:2px solid var(--red-line);border-radius:22px 22px 0 0;
+    box-shadow:0 -10px 34px rgba(120,40,32,.22);
+    padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    transform:translateY(105%);transition:transform .28s ease;max-height:80vh;
+    display:flex;flex-direction:column}
+  .verse-sheet.open{transform:translateY(0)}
+  .verse-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .verse-title{font-size:15.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+  .verse-sub{font-size:11px;color:var(--muted);margin-top:2px}
+  .verse-close{border:0;background:none;font-size:20px;line-height:1;padding:2px 6px;color:var(--red);cursor:pointer}
+  .verse-list{overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 4px}
+  .verse-item{padding:12px 2px 13px;border-top:1px dashed var(--line)}
+  .verse-item:first-child{border-top:0;padding-top:6px}
+  .verse-item .vref{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+    color:var(--red);border:1px solid var(--red-line);border-radius:999px;padding:2px 9px;
+    margin-bottom:6px;background:#FFFBF4}
+  .verse-item p{margin:0;font-size:13.5px;line-height:1.95;color:var(--ink-soft);letter-spacing:-.15px;word-break:keep-all}
+  .verse-credit{font-size:9.5px;color:var(--muted);text-align:center;padding-top:8px;letter-spacing:.04em}
+
   /* 응모 현황 */
   .entries .total{display:flex;align-items:baseline;gap:8px;justify-content:center;
                   background:var(--card);border:1.5px solid var(--red-line);border-radius:18px;
@@ -321,6 +358,31 @@
           <button class="closet-tab" data-who="jesus">예수님</button>
         </div>
         <div class="closet-grid" id="closet-grid"></div>
+      </div>
+    </section>
+
+    <section class="themes">
+      <div class="theme-head"><span class="theme-label">말씀 모음</span><span class="theme-sub">VERSES</span></div>
+      <div class="theme-bar" id="theme-bar">
+        <button class="theme-chip" data-theme="forgive"><span class="em">🤍</span>용서</button>
+        <button class="theme-chip" data-theme="weary"><span class="em">💪</span>힘듦</button>
+        <button class="theme-chip" data-theme="comfort"><span class="em">🌿</span>위로</button>
+        <button class="theme-chip" data-theme="thanks"><span class="em">🙏</span>감사</button>
+        <button class="theme-chip" data-theme="wisdom"><span class="em">💡</span>지혜</button>
+        <button class="theme-chip" data-theme="peace"><span class="em">🕊️</span>평안</button>
+        <button class="theme-chip" data-theme="love"><span class="em">❤️</span>사랑</button>
+      </div>
+      <div class="verse-back" id="verse-back"></div>
+      <div class="verse-sheet" id="verse-sheet" role="dialog" aria-modal="true" aria-labelledby="verse-title">
+        <div class="verse-top">
+          <div>
+            <div class="verse-title" id="verse-title">말씀</div>
+            <div class="verse-sub" id="verse-sub"></div>
+          </div>
+          <button class="verse-close" id="verse-close" aria-label="닫기">✕</button>
+        </div>
+        <div class="verse-list" id="verse-list"></div>
+        <div class="verse-credit">본문 · 개역한글</div>
       </div>
     </section>
 
@@ -1159,6 +1221,74 @@
   Array.prototype.forEach.call(document.querySelectorAll('.closet-tab'), function(t){
     t.addEventListener('click', function(){ closetWho = t.getAttribute('data-who'); renderCloset(); });
   });
+
+  /* 말씀 모음 */
+  var THEMES = null, themesBusy = false;
+  function loadThemes(done){
+    if (THEMES) return done(THEMES);
+    if (themesBusy) return;
+    themesBusy = true;
+    fetch('data/themes.json')
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){ THEMES = j; themesBusy = false; done(j); })
+      .catch(function(){ themesBusy = false; done(null); });
+  }
+  function openVerseSheet(id){
+    var sheet = document.getElementById('verse-sheet');
+    var back = document.getElementById('verse-back');
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!sheet) return;
+    sheet.classList.add('open');
+    back.classList.add('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(c){
+      c.classList.toggle('on', c.getAttribute('data-theme') === id);
+    });
+    list.innerHTML = '<div class="verse-item"><p>말씀을 불러오는 중…</p></div>';
+    loadThemes(function(j){
+      var theme = null;
+      if (j && j.themes) j.themes.forEach(function(t){ if (t.id === id) theme = t; });
+      if (!theme) {
+        list.innerHTML = '';
+        var fail = document.createElement('div');
+        fail.className = 'verse-item';
+        fail.innerHTML = '<p>말씀을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
+        list.appendChild(fail);
+        return;
+      }
+      title.textContent = theme.emoji + ' ' + theme.name;
+      sub.textContent = theme.sub;
+      list.innerHTML = '';
+      theme.verses.forEach(function(v){
+        var item = document.createElement('div');
+        item.className = 'verse-item';
+        var ref = document.createElement('span');
+        ref.className = 'vref';
+        ref.textContent = v.ref;
+        var p = document.createElement('p');
+        p.textContent = v.text;
+        item.appendChild(ref);
+        item.appendChild(p);
+        list.appendChild(item);
+      });
+      list.scrollTop = 0;
+    });
+  }
+  function closeVerseSheet(){
+    var sheet = document.getElementById('verse-sheet');
+    var back = document.getElementById('verse-back');
+    if (sheet) sheet.classList.remove('open');
+    if (back) back.classList.remove('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(c){ c.classList.remove('on'); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(chip){
+    chip.addEventListener('click', function(){ openVerseSheet(chip.getAttribute('data-theme')); });
+  });
+  var verseClose = document.getElementById('verse-close');
+  if (verseClose) verseClose.addEventListener('click', closeVerseSheet);
+  var verseBack = document.getElementById('verse-back');
+  if (verseBack) verseBack.addEventListener('click', closeVerseSheet);
 
   try {
     if (localStorage.getItem('familyOn') === '1') setFamVisible(true, false);
