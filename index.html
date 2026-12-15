@@ -345,7 +345,9 @@
     {name:'광야',       bg:6,  jl:60, jb:12},
     {name:'바다 속',    bg:7,  jl:60, jb:15},
     {name:'알래스카',   bg:8,  jl:60, jb:15},
-    {name:'크리스마스', bg:9,  jl:60, jb:15}
+    {name:'크리스마스', bg:9,  jl:60, jb:15},
+    {name:'실험실',     bg:11, jl:55, jb:15},
+    {name:'복싱장',     bg:12, jl:55, jb:15}
   ];
   var FAM = [['dad',26,1.4],['mom',13,0.8],['baby',37,0.2]];
   var famPos = {};
@@ -355,7 +357,7 @@
 
   var FAM_BASE_H = {dad:30, mom:27, baby:18};
   var FAM_ROW_H  = {dad:170, mom:158, baby:112};
-  var FAM_FIT    = {dad:[1,1,1,.82,1,1,1,1,1], mom:[1,1,1,1,1,1,1,1,1], baby:[1,1,.72,1,1,1,1,1,1]};
+  var FAM_FIT    = {dad:[1,1,1,.82,1,1,1,1,1,1,1], mom:[1,1,1,1,1,1,1,1,1,1,1], baby:[1,1,.72,1,1,1,1,1,1,1,1]};
   var POSE_FILES = ['sit','run','jump','pray','praise'];
   var POSE_NAMES = ['서기·기본','손 흔들기','팔짱·포즈','앉기','앉기2','달리기','점프','기도','찬양'];
 
@@ -492,9 +494,11 @@
     var n = ROOMS.length;
     if (roomIdx === null) {
       if (xmasSeason() && n > XMAS_ROOM) return XMAS_ROOM;
-      /* 크리스마스 방은 12월에만 기본으로 나오고, 평소에는 원래 8개 방이 돈다 */
+      /* 크리스마스 방은 12월에만 기본으로 나오고, 그 밖에는 다른 방들이 하루씩 돈다 */
       var m = n - 1;
-      return ((dayNumber() % m) + m) % m;
+      var idx = ((dayNumber() % m) + m) % m;
+      if (idx >= XMAS_ROOM) idx++;
+      return idx;
     }
     return roomIdx;
   }
