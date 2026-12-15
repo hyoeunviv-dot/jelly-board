@@ -75,6 +75,13 @@
     padding:5px 12px;border-radius:999px;pointer-events:none;opacity:0;
     transition:opacity .35s ease;z-index:5;white-space:nowrap}
   .drag-hint.show{opacity:1}
+  .snow{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden;display:none}
+  .snow.on{display:block}
+  .snow .flake{position:absolute;top:-8%;border-radius:50%;background:rgba(255,255,255,.95);
+    box-shadow:0 0 6px rgba(255,255,255,.55);
+    animation:snowFall linear infinite, snowSway ease-in-out infinite alternate}
+  @keyframes snowFall{from{top:-8%}to{top:106%}}
+  @keyframes snowSway{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
   @keyframes sway{0%,100%{transform:rotate(-1.1deg) translateY(0)}50%{transform:rotate(1.1deg) translateY(-3px)}}
   .refresh{position:absolute;right:2px;top:4px;width:34px;height:34px;padding:0;
     display:flex;align-items:center;justify-content:center;cursor:pointer;
@@ -197,6 +204,7 @@
   @media (prefers-reduced-motion: reduce){
     .room-frame img,.room-frame:before,.room-frame:after{animation:none}
     .room-frame:after{opacity:.6}
+    .snow{display:none}
   }
 
   .entries .total{display:flex;align-items:baseline;gap:8px;justify-content:center;
@@ -244,6 +252,7 @@
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
         <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
         <img class="fam baby hidden" id="fam-baby" src="assets/fam_baby_1.png" alt="아기" draggable="false">
+        <div class="snow" id="snow" aria-hidden="true"></div>
         <div class="drag-hint" id="drag-hint">가족을 끌어서 옮겨 보세요</div>
       </div>
       <div class="pill-row">
@@ -332,7 +341,8 @@
     {name:'구름 위',    jl:60, jb:29.5},
     {name:'광야',       jl:60, jb:12},
     {name:'바다 속',    jl:60, jb:15},
-    {name:'알래스카',   jl:60, jb:15}
+    {name:'알래스카',   jl:60, jb:15},
+    {name:'크리스마스', jl:60, jb:15}
   ];
   var FAM = [['dad',26,1.4],['mom',13,0.8],['baby',37,0.2]];
   var famPos = {};
@@ -468,9 +478,20 @@
     renderStory(true);
   }
 
+  var XMAS_ROOM = 8;   /* ROOMS의 9번째 — 크리스마스 방 */
+
+  function xmasSeason(){
+    var d = new Date();
+    return d.getMonth() === 11 && d.getDate() >= 14 && d.getDate() <= 26;
+  }
+
   function currentRoom(){
     var n = ROOMS.length;
-    return roomIdx === null ? ((dayNumber() % n) + n) % n : roomIdx;
+    if (roomIdx === null) {
+      if (xmasSeason() && n > XMAS_ROOM) return XMAS_ROOM;
+      return ((dayNumber() % n) + n) % n;
+    }
+    return roomIdx;
   }
 
   function hasCombo(k, out, i){
@@ -564,6 +585,8 @@
     if (frame) frame.classList.toggle('flat', r === 3 || r === 6 || r === 7);
     var btn = document.getElementById('room-btn');
     if (btn) btn.textContent = '🎨 ' + R.name;
+    var snow = document.getElementById('snow');
+    if (snow) snow.classList.toggle('on', r === XMAS_ROOM);
     placeFamily(R.jb);
   }
 
@@ -912,10 +935,8 @@
   });
 
   window.addEventListener('load', function(){
-    for (var i = 1; i <= 8; i++) {
-      (new Image()).src = 'assets/bg' + i + '.jpg?v=6';
-      (new Image()).src = 'assets/jc' + i + '.png';
-    }
+    for (var i = 1; i <= 9; i++) (new Image()).src = 'assets/bg' + i + '.jpg?v=6';
+    for (var i = 1; i <= 8; i++) (new Image()).src = 'assets/jc' + i + '.png';
   });
 
   function showDragHint(){
@@ -1069,8 +1090,26 @@
     if (localStorage.getItem('familyOn') === '1') setFamVisible(true, false);
   } catch (err) {}
 
+  function makeSnow(){
+    var box = document.getElementById('snow');
+    if (!box || box.childNodes.length) return;
+    for (var i = 0; i < 24; i++) {
+      var f = document.createElement('span');
+      f.className = 'flake';
+      var s = (2 + Math.random() * 3.5).toFixed(1);
+      f.style.width = s + 'px';
+      f.style.height = s + 'px';
+      f.style.left = (Math.random() * 96 + 2).toFixed(1) + '%';
+      f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+      f.style.animationDuration = (7 + Math.random() * 7).toFixed(1) + 's, ' + (3 + Math.random() * 3).toFixed(1) + 's';
+      f.style.animationDelay = (-Math.random() * 14).toFixed(1) + 's, ' + (-Math.random() * 6).toFixed(1) + 's';
+      box.appendChild(f);
+    }
+  }
+
   renderFam();
   loadCombos();
+  makeSnow();
 
   renderRoom();
 
