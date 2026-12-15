@@ -489,7 +489,9 @@
     var n = ROOMS.length;
     if (roomIdx === null) {
       if (xmasSeason() && n > XMAS_ROOM) return XMAS_ROOM;
-      return ((dayNumber() % n) + n) % n;
+      /* 크리스마스 방은 12월에만 기본으로 나오고, 평소에는 원래 8개 방이 돈다 */
+      var m = n - 1;
+      return ((dayNumber() % m) + m) % m;
     }
     return roomIdx;
   }
@@ -591,9 +593,9 @@
   }
 
   function renderRoom(){
-    var n = ROOMS.length;
     var r = currentRoom();
-    var p = poseIdx === null ? ((dayNumber() % n) + n) % n : poseIdx;
+    /* 예수님 자세는 8가지 — 방 개수와 따로 센다 */
+    var p = poseIdx === null ? ((dayNumber() % 8) + 8) % 8 : poseIdx;
     var bg = document.getElementById('room-img');
     var jc = document.getElementById('jesus-img');
     var bsrc = 'assets/bg' + (r + 1) + '.jpg?v=6';
