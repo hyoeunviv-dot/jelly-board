@@ -54,9 +54,9 @@
   .refresh.spin{animation:spin .9s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
-  .checker{height:9px;margin:13px 1px 0;border-radius:3px;opacity:.9;
-    background-image:repeating-conic-gradient(var(--red) 0% 25%, #FFFBF4 0% 50%);
-    background-size:9px 9px}
+  .checker{height:12px;margin:12px 2px 0;opacity:.92;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12' viewBox='0 0 22 12'%3E%3Cpath d='M7 10.4C4.6 8.6 2 6.8 2 4.6c0-1.3 1-2.3 2.2-2.3.8 0 1.4.4 1.8 1 .4-.6 1-1 1.8-1C9 2.3 10 3.3 10 4.6c0 2.2-2.6 4-5 5.8z' fill='%23B93A34'/%3E%3Ccircle cx='16.5' cy='6' r='1.7' fill='%23E28C82'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;background-position:center;background-size:22px 12px}
 
   .daynav{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px auto 0;position:relative;z-index:2}
   .dnav{display:inline-flex;align-items:center;gap:4px;padding:6px 13px;border-radius:999px;
