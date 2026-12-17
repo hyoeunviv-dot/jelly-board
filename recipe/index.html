@@ -53,8 +53,28 @@
   /* 상단 헤더 (Pink Shop 레퍼런스) */
   .top-header {
     text-align: center;
-    padding-bottom: 10px;
+    padding: 4px 38px 10px;
+    position: relative;
   }
+  .btn-refresh-top {
+    position: absolute;
+    right: 0;
+    top: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1.8px solid var(--pink-frame);
+    background: #FFFFFF;
+    color: var(--pink-frame);
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-family: inherit;
+    box-shadow: 0 2px 6px rgba(236, 106, 132, 0.14);
+  }
+  .btn-refresh-top:active { transform: rotate(90deg); }
   .brand-title {
     margin: 0;
     font-size: 26px;
@@ -552,6 +572,7 @@
   <header class="top-header">
     <h1 class="brand-title">Recipe<span>Book</span></h1>
     <p class="brand-sub" id="sub-count">A collection of homemade recipes, curated for your table</p>
+    <button type="button" class="btn-refresh-top" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
   </header>
 
   <div class="shape-strip" id="tabs">
@@ -582,7 +603,6 @@
       </g>
     </svg>
     <div class="sky-actions">
-      <button type="button" class="btn-refresh" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
       <button type="button" class="btn-add" id="btn-open-add">+ 추가</button>
     </div>
   </div>
@@ -674,30 +694,13 @@
   </div>
 </div>
 
+<script src="recipes.js?v=1"></script>
 <script>
 const PREFIX = 'recipe_v2:';
 const CHK_PREFIX = 'recipe_chk_v2:';
 const CATS = ['main', 'soup', 'side', 'dessert'];
 
-const DEFAULTS = [
-  {
-    id: 'tofu-braised',
-    t: '두부조림',
-    desc: '',
-    cat: 'side',
-    time: '',
-    sauce: ['간장2', '고춧가루2', '알룰로스1', '굴소스1', '다진마늘', '후추', '물1/2컵'],
-    ings: [],
-    steps: [
-      '두부 굽다가 기름 투하',
-      '양파 대파 투하',
-      '양념장',
-      '깨'
-    ],
-    memo: '',
-    fav: false
-  }
-];
+const DEFAULTS = window.DEFAULT_RECIPES || [];
 
 let currentFilter = 'all';
 let searchText = '';
