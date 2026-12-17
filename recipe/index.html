@@ -284,6 +284,24 @@
     flex-direction: column;
     gap: 11px;
     min-width: 0;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.14s ease, opacity 0.14s ease;
+  }
+  .card.drag-source {
+    opacity: 0.28;
+    border-style: dashed;
+  }
+  .drag-ghost {
+    position: fixed;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.95;
+    transform: scale(1.02);
+    box-shadow: 0 14px 32px rgba(236, 106, 132, 0.28);
+    margin: 0;
   }
   .card-head {
     display: flex;
@@ -625,7 +643,7 @@
   <div class="sky-banner" style="margin-top:12px;">
     <div class="sky-left">
       <h2 class="sky-title">Today's Kitchen</h2>
-      <p class="sky-sub">양념장 재료부터 톡톡 체크하며 만들어요</p>
+      <p class="sky-sub">양념장부터 톡톡 체크 · 카드를 꾸욱 눌러 순서 변경</p>
     </div>
     <svg class="sky-flower" width="52" height="52" viewBox="0 0 60 60" aria-hidden="true">
       <g transform="translate(30,30)">
@@ -739,6 +757,7 @@
 <script>
 const PREFIX = 'recipe_v2:';
 const CHK_PREFIX = 'recipe_chk_v2:';
+const ORDER_KEY = 'recipe_order_v2';
 const CATS = ['main', 'pasta', 'soup', 'side', 'salad', 'dessert'];
 
 const DEFAULTS = window.DEFAULT_RECIPES || [];
@@ -748,7 +767,18 @@ let searchText = '';
 
 function normCat(c) { return CATS.includes(c) ? c : 'side'; }
 
-function loadAll() {
+function loadOrder() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(ORDER_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveOrder(orderArr) {
+  localStorage.setItem(ORDER_KEY, JSON.stringify(orderArr));
+}
+
+function loadAll(alphaSort = false) {
   const map = new Map(DEFAULTS.map(d => [d.id, { ...d }]));
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
@@ -760,7 +790,17 @@ function loadAll() {
       else if (val && val.t) map.set(id, { id, ...val });
     } catch {}
   }
-  return Array.from(map.values()).sort((a, b) => a.t.localeCompare(b.t, 'ko'));
+  const items = Array.from(map.values()).sort((a, b) => a.t.localeCompare(b.t, 'ko'));
+  if (alphaSort) return items;
+  const order = loadOrder();
+  if (!order.length) return items;
+  const rank = new Map(order.map((id, idx) => [id, idx]));
+  return items.sort((a, b) => {
+    const ra = rank.has(a.id) ? rank.get(a.id) : 1e9;
+    const rb = rank.has(b.id) ? rank.get(b.id) : 1e9;
+    if (ra !== rb) return ra - rb;
+    return a.t.localeCompare(b.t, 'ko');
+  });
 }
 
 function saveRecipeObj(r) {
@@ -905,7 +945,7 @@ function render() {
 
 const listModalBg = document.getElementById('list-modal-bg');
 function openListModal() {
-  const all = loadAll();
+  const all = loadAll(true);
   const idxEl = document.getElementById('idx-list');
   if (!all.length) {
     idxEl.innerHTML = `<div class="empty">저장된 레시피가 아직 없어요.</div>`;
@@ -982,7 +1022,10 @@ listEl.addEventListener('change', e => {
   render();
 });
 
+let justDragged = false;
+
 listEl.addEventListener('click', e => {
+  if (justDragged) { e.preventDefault(); e.stopPropagation(); return; }
   const actEl = e.target.closest('[data-action]');
   if (!actEl) return;
   const action = actEl.dataset.action;
@@ -1070,6 +1113,150 @@ document.getElementById('btn-del').addEventListener('click', () => {
 const topFab = document.getElementById('top-fab');
 window.addEventListener('scroll', () => topFab.classList.toggle('show', window.scrollY > 240), { passive: true });
 topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+// 꾸욱 눌러서 드래그로 위아래 순서 변경
+(() => {
+  let pressTimer = null;
+  let dragCard = null;
+  let ghostEl = null;
+  let startX = 0, startY = 0;
+  let offsetX = 0, offsetY = 0;
+  let pointerId = null;
+  let autoScrollRaf = null;
+  let lastClientY = 0;
+
+  function clearTimer() {
+    if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+  }
+
+  function stopAutoScroll() {
+    if (autoScrollRaf) { cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+  }
+
+  function runAutoScroll() {
+    if (!dragCard) return;
+    const topZone = 110;
+    const botZone = window.innerHeight - 80;
+    let dy = 0;
+    if (lastClientY < topZone) dy = -Math.max(4, (topZone - lastClientY) * 0.16);
+    else if (lastClientY > botZone) dy = Math.max(4, (lastClientY - botZone) * 0.16);
+    if (dy !== 0) {
+      window.scrollBy(0, dy);
+      repositionUnderPointer(lastClientY);
+    }
+    autoScrollRaf = requestAnimationFrame(runAutoScroll);
+  }
+
+  function repositionUnderPointer(clientY, clientX) {
+    if (!dragCard) return;
+    const cards = Array.from(listEl.querySelectorAll('.card'));
+    for (const c of cards) {
+      if (c === dragCard) continue;
+      const r = c.getBoundingClientRect();
+      const inX = clientX === undefined || (clientX >= r.left - 12 && clientX <= r.right + 12);
+      if (!inX) continue;
+      const midY = r.top + r.height / 2;
+      if (clientY >= r.top && clientY <= r.bottom) {
+        if (clientY < midY) {
+          if (dragCard !== c.previousElementSibling) listEl.insertBefore(dragCard, c);
+        } else {
+          if (dragCard !== c.nextElementSibling) listEl.insertBefore(dragCard, c.nextSibling);
+        }
+        break;
+      }
+    }
+  }
+
+  function startDrag(card, cx, cy) {
+    dragCard = card;
+    const rect = card.getBoundingClientRect();
+    offsetX = cx - rect.left;
+    offsetY = cy - rect.top;
+
+    ghostEl = card.cloneNode(true);
+    ghostEl.classList.add('drag-ghost');
+    ghostEl.style.width = rect.width + 'px';
+    ghostEl.style.left = rect.left + 'px';
+    ghostEl.style.top = rect.top + 'px';
+    document.body.appendChild(ghostEl);
+
+    card.classList.add('drag-source');
+    document.body.style.overflow = 'hidden';
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
+    lastClientY = cy;
+    autoScrollRaf = requestAnimationFrame(runAutoScroll);
+  }
+
+  function persistVisibleOrder() {
+    const visibleIds = Array.from(listEl.querySelectorAll('.card')).map(c => c.dataset.id);
+    const fullIds = loadAll().map(r => r.id);
+    const visibleSet = new Set(visibleIds);
+    let vi = 0;
+    const merged = fullIds.map(id => visibleSet.has(id) ? visibleIds[vi++] : id);
+    saveOrder(merged);
+  }
+
+  function endDrag() {
+    clearTimer();
+    stopAutoScroll();
+    if (!dragCard) return;
+    dragCard.classList.remove('drag-source');
+    if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+    document.body.style.overflow = '';
+    persistVisibleOrder();
+    dragCard = null;
+    pointerId = null;
+    justDragged = true;
+    setTimeout(() => { justDragged = false; }, 140);
+  }
+
+  listEl.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.target.closest('select, input, textarea')) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    clearTimer();
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      startDrag(card, startX, startY);
+    }, 420);
+  });
+
+  window.addEventListener('pointermove', e => {
+    if (pointerId !== null && e.pointerId !== pointerId) return;
+    if (pressTimer) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+        clearTimer();
+        pointerId = null;
+      }
+      return;
+    }
+    if (!dragCard || !ghostEl) return;
+    e.preventDefault();
+    lastClientY = e.clientY;
+    ghostEl.style.left = (e.clientX - offsetX) + 'px';
+    ghostEl.style.top = (e.clientY - offsetY) + 'px';
+    repositionUnderPointer(e.clientY, e.clientX);
+  }, { passive: false });
+
+  window.addEventListener('pointerup', e => {
+    if (pointerId !== null && e.pointerId !== pointerId) return;
+    endDrag();
+  });
+  window.addEventListener('pointercancel', e => {
+    if (pointerId !== null && e.pointerId !== pointerId) return;
+    endDrag();
+  });
+  window.addEventListener('touchmove', e => {
+    if (dragCard) e.preventDefault();
+  }, { passive: false });
+  listEl.addEventListener('contextmenu', e => {
+    if (e.target.closest('.card')) e.preventDefault();
+  });
+})();
 
 render();
 </script>
