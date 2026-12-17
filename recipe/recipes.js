@@ -568,7 +568,7 @@ window.DEFAULT_RECIPES = [
   },
   {
     id: 'mustard-balsamic-dressing',
-    t: '머스타드 레몬 샐러드 드레싱',
+    t: '효은 샐러드 드레싱',
     desc: '퀴노아·바질·토마토 마리네이드 찰떡 드레싱',
     cat: 'salad',
     time: '5분',
