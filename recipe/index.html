@@ -757,12 +757,12 @@ function render() {
   const all = loadAll();
   const q = searchText.trim().toLowerCase();
   const filtered = all.filter(r => {
-    if (currentFilter === 'fav' && !r.fav) return false;
-    if (currentFilter !== 'all' && currentFilter !== 'fav' && normCat(r.cat) !== currentFilter) return false;
     if (q) {
       const hay = [r.t, r.desc, ...(r.sauce || []), ...(r.ings || [])].join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
+      return hay.includes(q);
     }
+    if (currentFilter === 'fav' && !r.fav) return false;
+    if (currentFilter !== 'all' && currentFilter !== 'fav' && normCat(r.cat) !== currentFilter) return false;
     return true;
   });
 
