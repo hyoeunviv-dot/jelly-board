@@ -273,12 +273,28 @@
     border-color: var(--pink-frame);
   }
 
-  /* 양념장 박스 (항상 맨 위!) */
+  /* 양념장 & 재료 아치+스캘럽 프레임 (IMG_6575 스타일) */
+  .scallop-wrap {
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .sauce-box, .ing-box {
+    border: 3px solid #5D98C5;
+    border-bottom: none;
+    border-radius: 46% 46% 0 0 / 34px 34px 0 0;
+    padding: 22px 14px 10px;
+  }
   .sauce-box {
-    background: #FFF2F5;
-    border: 1.8px solid var(--pink-soft);
-    border-radius: 15px;
-    padding: 10px 12px;
+    background: #F8CAD6;
+  }
+  .ing-box {
+    background: #FDF6E9;
+  }
+  .scallop-bottom {
+    display: block;
+    width: 100%;
+    height: 18px;
+    margin-top: -1px;
   }
   .sec-box {
     background: var(--cream);
@@ -290,29 +306,30 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 7px;
+    margin-bottom: 8px;
   }
   .sec-label {
     font-size: 12px;
     font-weight: 900;
-    color: var(--pink-frame);
+    color: #365D7D;
   }
-  .sec-box .sec-label { color: #3D6C94; }
+  .sauce-box .sec-label { color: #9E304B; }
   .btn-reset-chk {
     border: none;
-    background: none;
-    color: var(--sub);
-    font-size: 11px;
-    font-weight: 700;
+    background: rgba(255,255,255,0.65);
+    border-radius: 999px;
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 800;
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 2px 8px;
     font-family: inherit;
   }
 
   .ing-list { display: flex; flex-wrap: wrap; gap: 6px; }
   .ing-chip {
-    border: 1.4px solid var(--pink-soft);
-    background: #fff;
+    border: 1.5px solid #5D98C5;
+    background: #FFFFFF;
     color: var(--ink);
     border-radius: 999px;
     padding: 5px 10px;
@@ -324,7 +341,6 @@
     align-items: center;
     gap: 4px;
   }
-  .sec-box .ing-chip { border-color: var(--line); }
   .ing-chip.done {
     background: var(--olive-soft);
     border-color: var(--olive);
@@ -719,20 +735,32 @@ function render() {
         </div>
 
         ${(r.sauce && r.sauce.length) ? `
-          <div class="sauce-box">
-            <div class="sec-head">
-              <span class="sec-label">🥄 양념장 재료</span>
-              <button type="button" class="btn-reset-chk" data-action="reset-chk">체크 초기화</button>
+          <div class="scallop-wrap">
+            <div class="sauce-box">
+              <div class="sec-head">
+                <span class="sec-label">🥄 양념장 재료</span>
+                <button type="button" class="btn-reset-chk" data-action="reset-chk">초기화</button>
+              </div>
+              <div class="ing-list">${sauceHtml}</div>
             </div>
-            <div class="ing-list">${sauceHtml}</div>
+            <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#F8CAD6"/>
+              <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
+            </svg>
           </div>` : ''}
 
         ${(r.ings && r.ings.length) ? `
-          <div class="sec-box">
-            <div class="sec-head">
-              <span class="sec-label">🥬 재료</span>
+          <div class="scallop-wrap">
+            <div class="ing-box">
+              <div class="sec-head">
+                <span class="sec-label">🥬 재료</span>
+              </div>
+              <div class="ing-list">${ingsHtml}</div>
             </div>
-            <div class="ing-list">${ingsHtml}</div>
+            <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#FDF6E9"/>
+              <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
+            </svg>
           </div>` : ''}
 
         ${(r.steps && r.steps.length) ? `
