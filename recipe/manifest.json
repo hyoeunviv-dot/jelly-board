@@ -4,8 +4,8 @@
   "start_url": "/jelly-board/recipe/",
   "scope": "/jelly-board/recipe/",
   "display": "standalone",
-  "background_color": "#FFF9F2",
-  "theme_color": "#C8433A",
+  "background_color": "#FDF6E9",
+  "theme_color": "#EC6A84",
   "icons": [
     {
       "src": "icon.svg",
