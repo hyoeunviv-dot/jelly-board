@@ -320,7 +320,7 @@ window.DEFAULT_RECIPES = [
   },
   {
     id: 'tomato-pasta-2',
-    t: '토마토 소고기 파스타 (2인분)',
+    t: '효은표 파스타 (2인분)',
     desc: '디벨라 퓨레 + 슬라이스 치즈 3장',
     cat: 'main',
     time: '',
@@ -337,7 +337,7 @@ window.DEFAULT_RECIPES = [
   },
   {
     id: 'tomato-pasta-4',
-    t: '토마토 소고기 스파게티 (4인분)',
+    t: '효은표 스파게티 (4인분)',
     desc: '4인분 대용량 버전 (치즈 5장)',
     cat: 'main',
     time: '',
