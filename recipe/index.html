@@ -614,6 +614,7 @@
       <button type="button" class="shape-btn s-pill" data-filter="all">list</button>
       <button type="button" class="shape-btn s-arch active" data-filter="fav">♥ 즐겨찾기</button>
       <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
+      <button type="button" class="shape-btn s-pill" data-filter="pasta">pasta</button>
       <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
       <button type="button" class="shape-btn s-pill" data-filter="side">side</button>
       <button type="button" class="shape-btn s-cloud" data-filter="salad">salad</button>
@@ -694,6 +695,7 @@
         <label>분류</label>
         <select id="f-cat">
           <option value="main">main</option>
+          <option value="pasta">pasta</option>
           <option value="soup">soup</option>
           <option value="side">side</option>
           <option value="salad">salad</option>
@@ -733,11 +735,11 @@
   </div>
 </div>
 
-<script src="recipes.js?v=5"></script>
+<script src="recipes.js?v=6"></script>
 <script>
 const PREFIX = 'recipe_v2:';
 const CHK_PREFIX = 'recipe_chk_v2:';
-const CATS = ['main', 'soup', 'side', 'salad', 'dessert'];
+const CATS = ['main', 'pasta', 'soup', 'side', 'salad', 'dessert'];
 
 const DEFAULTS = window.DEFAULT_RECIPES || [];
 
