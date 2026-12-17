@@ -149,9 +149,30 @@
     opacity: 0.94;
     font-weight: 600;
   }
-  .btn-add {
+  .sky-actions {
     position: relative;
     z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-refresh {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1.8px solid rgba(255, 255, 255, 0.75);
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-family: inherit;
+  }
+  .btn-refresh:active { transform: rotate(90deg); }
+  .btn-add {
     background: #fff;
     color: var(--pink-frame);
     border: 2px solid var(--pink-soft);
@@ -560,7 +581,10 @@
         <circle cx="0" cy="0" r="6" fill="#F7D469"/>
       </g>
     </svg>
-    <button type="button" class="btn-add" id="btn-open-add">+ 추가</button>
+    <div class="sky-actions">
+      <button type="button" class="btn-refresh" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
+      <button type="button" class="btn-add" id="btn-open-add">+ 추가</button>
+    </div>
   </div>
 
   <div class="search-row">
@@ -947,6 +971,9 @@ function openModal(recipe, focusMemo) {
   if (focusMemo) setTimeout(() => document.getElementById('f-memo').focus(), 50);
 }
 
+document.getElementById('btn-refresh').addEventListener('click', () => {
+  location.replace(location.pathname + '?r=' + Date.now());
+});
 document.getElementById('btn-open-add').addEventListener('click', () => openModal(null));
 document.getElementById('btn-cancel').addEventListener('click', () => modalBg.classList.remove('open'));
 modalBg.addEventListener('click', e => { if (e.target === modalBg) modalBg.classList.remove('open'); });
