@@ -222,9 +222,15 @@
     pointer-events: none;
   }
 
-  .search-row { margin-top: 12px; }
+  .search-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
   .search-input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     border: 1.8px solid var(--line);
     background: var(--card);
     color: var(--ink);
@@ -235,6 +241,25 @@
     outline: none;
   }
   .search-input:focus { border-color: var(--pink-frame); }
+  .btn-all {
+    flex-shrink: 0;
+    border: 2px solid var(--pink-soft);
+    background: #FFFFFF;
+    color: var(--pink-frame);
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s, background 0.15s, color 0.15s;
+  }
+  .btn-all:active { transform: scale(0.95); }
+  .btn-all.active {
+    background: var(--pink-frame);
+    border-color: var(--pink-frame);
+    color: #FFFFFF;
+  }
 
   .grid {
     display: grid;
@@ -621,6 +646,7 @@
 
   <div class="search-row">
     <input type="search" class="search-input" id="search" placeholder="요리 이름이나 재료 검색...">
+    <button type="button" class="btn-all" id="btn-all">all</button>
   </div>
 
   <div class="grid" id="list"></div>
@@ -914,6 +940,7 @@ document.getElementById('idx-list').addEventListener('click', e => {
 document.getElementById('tabs').addEventListener('click', e => {
   const btn = e.target.closest('.shape-btn');
   if (!btn) return;
+  document.getElementById('btn-all').classList.remove('active');
   if (btn.dataset.filter === 'all') {
     document.querySelectorAll('.shape-btn').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
@@ -925,6 +952,15 @@ document.getElementById('tabs').addEventListener('click', e => {
   document.querySelectorAll('.shape-btn').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   currentFilter = btn.dataset.filter;
+  render();
+});
+
+document.getElementById('btn-all').addEventListener('click', () => {
+  document.querySelectorAll('.shape-btn').forEach(t => t.classList.remove('active'));
+  document.getElementById('btn-all').classList.add('active');
+  searchText = '';
+  document.getElementById('search').value = '';
+  currentFilter = 'all';
   render();
 });
 
