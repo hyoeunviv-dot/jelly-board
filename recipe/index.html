@@ -45,15 +45,24 @@
     min-height: calc(100dvh - 20px);
     margin: 0 auto;
     background: linear-gradient(180deg, var(--cream) 0%, var(--cream) 46%, #FCE5EB 100%);
-    padding: 18px 14px 36px;
+    padding: 0 14px 36px;
     position: relative;
-    overflow: hidden;
+  }
+
+  /* 상단 고정 영역 */
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--cream);
+    padding: calc(14px + env(safe-area-inset-top)) 0 6px;
+    border-bottom: 1.5px solid rgba(236, 106, 132, 0.16);
   }
 
   /* 상단 헤더 (Pink Shop 레퍼런스) */
   .top-header {
     text-align: center;
-    padding: 4px 38px 10px;
+    padding: 4px 38px 8px;
     position: relative;
   }
   .btn-refresh-top {
@@ -569,22 +578,24 @@
 </head>
 <body>
 <div class="page-sheet">
-  <header class="top-header">
-    <h1 class="brand-title">Recipe<span>Book</span></h1>
-    <p class="brand-sub" id="sub-count">A collection of homemade recipes, curated for your table</p>
-    <button type="button" class="btn-refresh-top" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
-  </header>
+  <div class="sticky-top">
+    <header class="top-header">
+      <h1 class="brand-title">Recipe<span>Book</span></h1>
+      <p class="brand-sub" id="sub-count">A collection of homemade recipes, curated for your table</p>
+      <button type="button" class="btn-refresh-top" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
+    </header>
 
-  <div class="shape-strip" id="tabs">
-    <button type="button" class="shape-btn s-pill active" data-filter="all">list</button>
-    <button type="button" class="shape-btn s-arch" data-filter="fav">♥ 즐겨찾기</button>
-    <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
-    <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
-    <button type="button" class="shape-btn s-pill" data-filter="side">side</button>
-    <button type="button" class="shape-btn s-circle" data-filter="dessert">dessert</button>
+    <div class="shape-strip" id="tabs" style="margin:6px 0 4px;">
+      <button type="button" class="shape-btn s-pill" data-filter="all">list</button>
+      <button type="button" class="shape-btn s-arch active" data-filter="fav">♥ 즐겨찾기</button>
+      <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
+      <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
+      <button type="button" class="shape-btn s-pill" data-filter="side">side</button>
+      <button type="button" class="shape-btn s-circle" data-filter="dessert">dessert</button>
+    </div>
   </div>
 
-  <div class="sky-banner">
+  <div class="sky-banner" style="margin-top:12px;">
     <div class="sky-left">
       <h2 class="sky-title">Today's Kitchen</h2>
       <p class="sky-sub">양념장 재료부터 톡톡 체크하며 만들어요</p>
@@ -702,7 +713,7 @@ const CATS = ['main', 'soup', 'side', 'dessert'];
 
 const DEFAULTS = window.DEFAULT_RECIPES || [];
 
-let currentFilter = 'all';
+let currentFilter = 'fav';
 let searchText = '';
 
 function normCat(c) { return CATS.includes(c) ? c : 'side'; }
@@ -755,7 +766,11 @@ function render() {
 
   const listEl = document.getElementById('list');
   if (!filtered.length) {
-    listEl.innerHTML = `<div class="empty">여기에 맞는 레시피가 아직 없어요.<br><b>+ 추가</b> 버튼으로 담아 보세요!</div>`;
+    if (currentFilter === 'fav' && !q) {
+      listEl.innerHTML = `<div class="empty">아직 즐겨찾기한 레시피가 없어요.<br><b>list</b>나 분류에서 ♡를 눌러 자주 해 먹는 메뉴를 찜해 보세요!</div>`;
+    } else {
+      listEl.innerHTML = `<div class="empty">여기에 맞는 레시피가 아직 없어요.<br><b>+ 추가</b> 버튼으로 담아 보세요!</div>`;
+    }
     return;
   }
 
