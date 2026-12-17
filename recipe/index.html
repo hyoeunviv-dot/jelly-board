@@ -467,10 +467,10 @@
   <div class="shape-strip" id="tabs">
     <button type="button" class="shape-btn s-pill active" data-filter="all">전체</button>
     <button type="button" class="shape-btn s-arch" data-filter="fav">♥ 즐겨찾기</button>
-    <button type="button" class="shape-btn s-circle" data-filter="반찬">반찬</button>
-    <button type="button" class="shape-btn s-cloud" data-filter="밥·국">밥·국</button>
-    <button type="button" class="shape-btn s-pill" data-filter="아기·간식">아기·간식</button>
-    <button type="button" class="shape-btn s-circle" data-filter="etc">etc</button>
+    <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
+    <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
+    <button type="button" class="shape-btn s-pill" data-filter="side">side</button>
+    <button type="button" class="shape-btn s-circle" data-filter="dessert">dessert</button>
   </div>
 
   <div class="sky-banner">
@@ -532,10 +532,10 @@
       <div>
         <label>분류</label>
         <select id="f-cat">
-          <option value="반찬">반찬</option>
-          <option value="밥·국">밥·국</option>
-          <option value="아기·간식">아기·간식</option>
-          <option value="etc">etc</option>
+          <option value="main">main</option>
+          <option value="soup">soup</option>
+          <option value="side">side</option>
+          <option value="dessert">dessert</option>
         </select>
       </div>
       <div>
@@ -574,14 +574,14 @@
 <script>
 const PREFIX = 'recipe_v2:';
 const CHK_PREFIX = 'recipe_chk_v2:';
-const CATS = ['반찬', '밥·국', '아기·간식', 'etc'];
+const CATS = ['main', 'soup', 'side', 'dessert'];
 
 const DEFAULTS = [
   {
     id: 'tofu-braised',
     t: '두부조림',
     desc: '',
-    cat: '반찬',
+    cat: 'side',
     time: '',
     sauce: ['간장2', '고춧가루2', '알룰로스1', '굴소스1', '다진마늘', '후추', '물1/2컵'],
     ings: [],
@@ -599,7 +599,7 @@ const DEFAULTS = [
 let currentFilter = 'all';
 let searchText = '';
 
-function normCat(c) { return CATS.includes(c) ? c : 'etc'; }
+function normCat(c) { return CATS.includes(c) ? c : 'side'; }
 
 function loadAll() {
   const map = new Map(DEFAULTS.map(d => [d.id, { ...d }]));
@@ -789,7 +789,7 @@ function openModal(recipe, focusMemo) {
   document.getElementById('edit-id').value = recipe ? recipe.id : '';
   document.getElementById('f-title').value = recipe ? recipe.t : '';
   document.getElementById('f-desc').value = recipe ? (recipe.desc || '') : '';
-  document.getElementById('f-cat').value = recipe ? normCat(recipe.cat) : '반찬';
+  document.getElementById('f-cat').value = recipe ? normCat(recipe.cat) : 'main';
   document.getElementById('f-time').value = recipe ? (recipe.time || '') : '';
   document.getElementById('f-sauce').value = recipe ? (recipe.sauce || []).join(', ') : '';
   document.getElementById('f-ings').value = recipe ? (recipe.ings || []).join(', ') : '';
