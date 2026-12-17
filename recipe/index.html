@@ -455,6 +455,20 @@
   .btn-cancel { background: var(--cream); color: var(--sub); border: 1.5px solid var(--line); }
   .btn-save { background: var(--pink-frame); color: #fff; }
   .btn-del { background: transparent; color: var(--pink-frame); border: 1.5px solid var(--pink-frame); flex: 0 0 auto; padding: 11px 16px; }
+
+  .idx-list { display: flex; flex-direction: column; gap: 7px; max-height: 60dvh; overflow-y: auto; }
+  .idx-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 1.5px solid var(--line); background: var(--cream); color: var(--ink);
+    border-radius: 14px; padding: 11px 14px; font-size: 14.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; text-align: left;
+  }
+  .idx-item:active { background: var(--pink-soft); }
+  .idx-cat {
+    font-size: 11px; font-weight: 800; color: var(--pink-frame);
+    background: #FFF0F3; border-radius: 999px; padding: 2px 9px; flex-shrink: 0;
+  }
+  .card.flash { box-shadow: 0 0 0 3px var(--sky), var(--shadow); }
 </style>
 </head>
 <body>
@@ -465,7 +479,7 @@
   </header>
 
   <div class="shape-strip" id="tabs">
-    <button type="button" class="shape-btn s-pill active" data-filter="all">전체</button>
+    <button type="button" class="shape-btn s-pill active" data-filter="all">list</button>
     <button type="button" class="shape-btn s-arch" data-filter="fav">♥ 즐겨찾기</button>
     <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
     <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
@@ -515,6 +529,16 @@
 </div>
 
 <button type="button" class="top-fab" id="top-fab" aria-label="맨 위로">↑</button>
+
+<div class="modal-bg" id="list-modal-bg">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 style="margin:0;">📖 레시피 목록 (가나다순)</h2>
+      <button type="button" class="icon-btn" id="btn-list-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="idx-list" id="idx-list"></div>
+  </div>
+</div>
 
 <div class="modal-bg" id="modal-bg">
   <div class="modal">
@@ -613,7 +637,7 @@ function loadAll() {
       else if (val && val.t) map.set(id, { id, ...val });
     } catch {}
   }
-  return Array.from(map.values());
+  return Array.from(map.values()).sort((a, b) => a.t.localeCompare(b.t, 'ko'));
 }
 
 function saveRecipeObj(r) {
@@ -728,9 +752,52 @@ function render() {
   }).join('');
 }
 
+const listModalBg = document.getElementById('list-modal-bg');
+function openListModal() {
+  const all = loadAll();
+  const idxEl = document.getElementById('idx-list');
+  if (!all.length) {
+    idxEl.innerHTML = `<div class="empty">저장된 레시피가 아직 없어요.</div>`;
+  } else {
+    idxEl.innerHTML = all.map(r => `
+      <button type="button" class="idx-item" data-jump-id="${esc(r.id)}">
+        <span>${esc(r.t)}</span>
+        <span class="idx-cat">${esc(normCat(r.cat))}</span>
+      </button>`).join('');
+  }
+  listModalBg.classList.add('open');
+}
+document.getElementById('btn-list-close').addEventListener('click', () => listModalBg.classList.remove('open'));
+listModalBg.addEventListener('click', e => { if (e.target === listModalBg) listModalBg.classList.remove('open'); });
+document.getElementById('idx-list').addEventListener('click', e => {
+  const btn = e.target.closest('[data-jump-id]');
+  if (!btn) return;
+  const targetId = btn.dataset.jumpId;
+  listModalBg.classList.remove('open');
+  currentFilter = 'all';
+  searchText = '';
+  document.getElementById('search').value = '';
+  document.querySelectorAll('.shape-btn').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+  render();
+  const card = listEl.querySelector(`.card[data-id="${CSS.escape(targetId)}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('flash');
+    setTimeout(() => card.classList.remove('flash'), 1200);
+  }
+});
+
 document.getElementById('tabs').addEventListener('click', e => {
   const btn = e.target.closest('.shape-btn');
   if (!btn) return;
+  if (btn.dataset.filter === 'all') {
+    document.querySelectorAll('.shape-btn').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = 'all';
+    render();
+    openListModal();
+    return;
+  }
   document.querySelectorAll('.shape-btn').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
   currentFilter = btn.dataset.filter;
