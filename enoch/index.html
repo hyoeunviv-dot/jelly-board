@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Book of Enoch</title>
+<meta name="description" content="The Book of Enoch in English (R. H. Charles, 1912) and French (François Martin, 1906). Public domain text, 108 chapters.">
+<meta name="theme-color" content="#E6ECF0">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Enoch">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{
+    --font-ui:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Pretendard','Malgun Gothic','Noto Sans KR',sans-serif;
+    --font-text:Georgia,'Iowan Old Style','Times New Roman',serif;
+    --bg:#FBF2E7;
+    --card:#FFFDF8;
+    --ink:#2F1E1A;
+    --ink-soft:#4B3530;
+    --muted:#8C746D;
+    --accent:#B93A34;
+    --accent-deep:#8E2621;
+    --accent-soft:#FBE9E5;
+    --accent-line:#E5B7B0;
+    --accent-text:#FFF8F1;
+    --line:#E8DAD2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%;font-family:var(--font-ui);-webkit-font-smoothing:antialiased;color:var(--ink)}
+  body{
+    position:relative;overflow-x:hidden;
+    padding:max(14px, env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+    transition:background .25s ease;
+  }
+  button,input{font-family:var(--font-ui)}
+  .bg-deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto}
+
+  /* ── 공통 상단 티커 / 캡션 ── */
+  .top-strip{display:none;margin:-14px -14px 12px;padding:6px 12px;font-size:10.5px;font-weight:700;
+    letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+  /* ── 헤더 ── */
+  .header{position:relative;border-radius:18px;padding:13px 16px 13px;overflow:hidden;transition:all .25s ease}
+  .h-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .h-right{display:flex;align-items:center;gap:6px}
+  .h-menu-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.22);color:inherit;border-radius:999px;padding:3px 9px;
+    font-size:10.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .h-menu-btn:active{transform:scale(.96)}
+  .num-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:8px 0 6px;overflow:auto;-webkit-overflow-scrolling:touch}
+  .ng-btn{border:1.5px solid var(--accent-line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:9px 2px;font-size:12.5px;font-weight:700;text-align:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ng-btn:active{transform:scale(.95)}
+  .ng-btn.done{background:var(--accent-soft);color:var(--accent-deep);border-color:var(--accent-line)}
+  .ng-btn.cur{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .h-badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+    letter-spacing:.06em;padding:3px 10px;border-radius:999px}
+  .h-prog-text{font-size:11px;font-weight:700;opacity:.92}
+  .h-title{position:relative;z-index:2;margin:7px 0 0;font-size:16.5px;font-weight:700;letter-spacing:-.2px;line-height:1.35}
+  .h-bar-bg{position:relative;z-index:2;height:5px;border-radius:999px;margin-top:9px;overflow:hidden}
+  .h-bar-fill{height:100%;border-radius:999px;transition:width .3s ease}
+  .h-deco{position:relative;z-index:1}
+
+  /* ── 툴바 ── */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:11px 0;flex-wrap:wrap}
+  .toolbar-left{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .t-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--accent-line);
+    background:var(--card);color:var(--accent-deep);border-radius:999px;
+    padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .t-btn:active{transform:scale(.97)}
+  .lang-ctrl{display:inline-flex;align-items:center;background:var(--card);
+    border:1.5px solid var(--accent-line);border-radius:999px;padding:2px;gap:2px}
+  .lang-btn{border:0;background:none;color:var(--muted);font-size:11.5px;font-weight:800;
+    letter-spacing:.04em;padding:4px 10px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .lang-btn.on{background:var(--accent);color:var(--accent-text)}
+  .font-ctrl{display:inline-flex;align-items:center;gap:3px;background:var(--card);
+    border:1.5px solid var(--accent-line);border-radius:999px;padding:3px 7px}
+  .f-btn{border:0;background:none;color:var(--accent-deep);font-size:12px;font-weight:700;padding:3px 7px;border-radius:999px;cursor:pointer}
+  .f-btn:active{background:var(--accent-soft)}
+  .f-cur{font-size:11px;color:var(--muted);min-width:22px;text-align:center;font-weight:600}
+
+  /* ── 본문 카드 ── */
+  .reader-shell{position:relative}
+  .reader{
+    position:relative;background:var(--card);border:1.5px solid var(--accent-line);border-radius:22px;
+    padding:18px 18px 22px;box-shadow:0 8px 22px rgba(0,0,0,.06);overflow:hidden;
+  }
+  .deco-row{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+  .deco-top{flex:1;min-width:0}
+  .top-nav-btn{flex-shrink:0;width:26px;height:26px;border-radius:999px;
+    border:1.5px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-deep);
+    font-size:15px;font-weight:800;line-height:1;display:grid;place-items:center;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+  .top-nav-btn:active{transform:scale(.92)}
+  .top-nav-btn:disabled{opacity:.28;pointer-events:none}
+  .deco-bottom{margin-top:14px}
+  .chap-head{text-align:center;padding-bottom:13px;border-bottom:1px dashed var(--line);margin-bottom:15px}
+  .chap-pill{display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);
+    color:var(--accent-deep);border:1px solid var(--accent-line);border-radius:999px;
+    padding:3px 11px;font-size:11px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+  .chap-pill:active{transform:scale(.96)}
+  .chap-pill.done::after{content:' · 읽음 ✓'}
+  .chap-name{margin:8px 0 0;font-size:18px;font-weight:700;line-height:1.45;color:var(--ink);word-break:keep-all}
+  .tr-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .tr-btn{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--accent-line);
+    background:var(--accent-soft);color:var(--accent-deep);border-radius:999px;
+    padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tr-btn:active{transform:scale(.97)}
+  .tr-btn[disabled]{opacity:.55;pointer-events:none}
+  .tr-btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .tr-status{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.5}
+  .tr-status a{color:var(--accent-deep);text-decoration:underline}
+  .paras{font-size:15px;line-height:1.88;color:var(--ink-soft);letter-spacing:-.1px;word-break:keep-all;white-space:pre-line}
+  .paras p{margin:0 0 12px}
+  .paras p:last-child{margin-bottom:0}
+  .paras.ko{font-family:var(--font-ui);line-height:1.85}
+
+  /* ── 하단 버튼 ── */
+  .actions{margin-top:14px;display:flex;align-items:center;gap:8px}
+  .btn-prev{flex:none;border:1.5px solid var(--accent-line);background:var(--card);color:var(--accent-deep);
+    border-radius:16px;padding:13px 14px;font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .btn-prev:disabled{opacity:.35;pointer-events:none}
+  .btn-okay{flex:1;border:0;background:var(--accent);color:var(--accent-text);border-radius:16px;
+    padding:13px 16px;font-size:14.5px;font-weight:700;cursor:pointer;
+    box-shadow:0 6px 16px rgba(0,0,0,.14);display:flex;align-items:center;
+    justify-content:center;gap:7px;-webkit-tap-highlight-color:transparent}
+  .btn-okay:active,.btn-prev:active{transform:scale(.98)}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,16px);background:var(--ink);color:#FFF;
+    padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:all .22s ease;z-index:90;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ── 챕터 목록 바텀시트 ── */
+  .sheet-back{position:fixed;inset:0;background:rgba(20,18,16,.38);z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .22s ease}
+  .sheet-back.open{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);
+    border-top:2px solid var(--accent-line);border-radius:22px 22px 0 0;
+    box-shadow:0 -10px 34px rgba(0,0,0,.2);
+    padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+    max-height:82vh;display:flex;flex-direction:column;
+    transform:translateY(105%);transition:transform .26s ease}
+  .sheet.open{transform:translateY(0)}
+  @media (min-width:680px){
+    .sheet{max-width:560px;left:50%;right:auto;width:100%;transform:translate(-50%,105%)}
+    .sheet.open{transform:translate(-50%,0)}
+  }
+  .s-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .s-title{font-size:16px;font-weight:700;color:var(--ink)}
+  .s-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .s-close{border:0;background:none;color:var(--accent);font-size:20px;padding:4px 8px;cursor:pointer}
+  .s-jumps{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 10px;border-bottom:1px dashed var(--line)}
+  .sj-chip{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent-deep);
+    border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer}
+  .sj-chip:active{background:var(--accent);color:var(--accent-text)}
+  .s-list{overflow:auto;-webkit-overflow-scrolling:touch;position:relative;padding:6px 0}
+  .s-item{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 10px;border-radius:12px;cursor:pointer;border-bottom:1px dashed var(--line)}
+  .s-item:last-child{border-bottom:0}
+  .s-item:active{background:var(--accent-soft)}
+  .s-item.cur{background:var(--accent-soft);border:1px solid var(--accent-line)}
+  .s-left{min-width:0;flex:1}
+  .s-num{font-size:12px;font-weight:700;color:var(--accent-deep)}
+  .s-name{font-size:13.5px;color:var(--ink);margin-top:2px;word-break:keep-all}
+  .s-mark{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .s-mark.done{background:var(--accent);color:var(--accent-text)}
+  .s-mark.now{border:1px solid var(--accent);color:var(--accent-deep)}
+  .s-mark.unread{color:var(--muted)}
+
+  /* ════════════════════════════════════════════════════════
+     8가지 레퍼런스 테마 (1~8장 순환)
+     ════════════════════════════════════════════════════════ */
+
+  /* 1. KISHIMA 쿨블루 & 레드 우표 */
+  body.t1{
+    --bg:#E6ECF0;--card:#F9FBFD;--ink:#102542;--ink-soft:#253C5C;--muted:#6C829C;
+    --accent:#1450A3;--accent-deep:#0E3C7D;--accent-soft:#E4EEF8;--accent-line:#A5C0DF;
+    --accent-text:#FFFFFF;--line:#D4E1EE;
+    background:#E6ECF0;
+  }
+  body.t1 .header{background:#1450A3;color:#FFF;border-radius:4px;box-shadow:0 6px 0 #0D3773;border:2px solid #FFF}
+  body.t1 .h-badge{background:#E33E38;color:#FFF;border:0}
+  body.t1 .h-bar-bg{background:rgba(255,255,255,.25)}
+  body.t1 .h-bar-fill{background:#FFF}
+  body.t1 .reader{
+    border-radius:6px;border:2px solid #1450A3;
+    background:#F9FBFD;
+    box-shadow:0 8px 0 rgba(20,80,163,.13);
+  }
+  body.t1 .btn-okay{border-radius:6px;box-shadow:0 4px 0 #0D3773}
+  body.t1 .btn-prev{border-radius:6px}
+
+  /* 2. p*syy 핑크 & 올리브 스캘럽 아치 */
+  body.t2{
+    --bg:#FDF7F4;--card:#FFFFFF;--ink:#3C2A2E;--ink-soft:#543F44;--muted:#9A7F85;
+    --accent:#8FA85A;--accent-deep:#657B38;--accent-soft:#FBF0F4;--accent-line:#E09DB2;
+    --accent-text:#FFFFFF;--line:#F2DCE3;
+    background:#FDF7F4;
+    box-shadow:inset 0 0 0 8px #FBE7EE;
+  }
+  body.t2 .header{
+    background:linear-gradient(135deg,#F2B6C6 0%,#F9D9DF 55%,#E9E6C9 100%);
+    color:#3C2A2E;border-radius:26px;border:2px solid #E09DB2;
+    box-shadow:0 6px 18px rgba(224,157,178,.24);
+  }
+  body.t2 .h-badge{background:#FFF;color:#74545C;border:1px solid #E09DB2}
+  body.t2 .h-bar-bg{background:rgba(255,255,255,.6)}
+  body.t2 .h-bar-fill{background:#8FA85A}
+  body.t2 .reader{border-radius:28px;border:2px solid #E09DB2;box-shadow:0 8px 20px rgba(224,157,178,.16)}
+  body.t2 .btn-okay{border-radius:999px;background:#8FA85A}
+  body.t2 .btn-prev{border-radius:999px}
+
+  /* 3. 베이비핑크 & 버터크림 궤도/스캘럽 */
+  body.t3{
+    --bg:#FBF4DF;--card:#FFFDF7;--ink:#4D3D35;--ink-soft:#614F46;--muted:#99867A;
+    --accent:#6B5A4E;--accent-deep:#524238;--accent-soft:#F7DFE4;--accent-line:#D8B7BE;
+    --accent-text:#FFFDF7;--line:#EBDDD4;
+    background:linear-gradient(90deg,#F3D8DD 0,#F3D8DD 10px,#FBF4DF 10px,#FBF4DF calc(100% - 10px),#F3D8DD calc(100% - 10px));
+  }
+  body.t3 .header{background:#F4D8DC;color:#4D3D35;border-radius:22px;border:2px solid #6B5A4E;box-shadow:0 4px 0 #6B5A4E}
+  body.t3 .h-badge{background:#FFFDF7;color:#4D3D35;border:1.5px solid #6B5A4E}
+  body.t3 .h-bar-bg{background:rgba(107,90,78,.18)}
+  body.t3 .h-bar-fill{background:#6B5A4E}
+  body.t3 .reader{border-radius:24px;border:2px solid #6B5A4E;box-shadow:0 5px 0 rgba(107,90,78,.22)}
+  body.t3 .btn-okay{border-radius:999px;box-shadow:0 4px 0 #44372E}
+  body.t3 .btn-prev{border-radius:999px;border-color:#6B5A4E}
+
+  /* 4. dōzo 민트그린 & 스카이블루 팝 코믹 */
+  body.t4{
+    --bg:#A9D7EB;--card:#FFFFFF;--ink:#141414;--ink-soft:#262626;--muted:#68747D;
+    --accent:#181818;--accent-deep:#141414;--accent-soft:#E7F7EE;--accent-line:#181818;
+    --accent-text:#FFFFFF;--line:#DCE3E8;
+    background:linear-gradient(180deg,#54B98A 0%,#54B98A 215px,#A9D7EB 215px);
+  }
+  body.t4 .top-strip{display:block;background:#F7C631;color:#141414;border-bottom:2px solid #141414}
+  body.t4 .header{background:#FFF;color:#141414;border-radius:16px;border:2.5px solid #141414;box-shadow:5px 5px 0 #141414}
+  body.t4 .h-badge{background:#54B98A;color:#141414;border:1.5px solid #141414}
+  body.t4 .h-bar-bg{background:#E5ECE8;border:1px solid #141414}
+  body.t4 .h-bar-fill{background:#F7C631}
+  body.t4 .reader{border-radius:16px;border:2.5px solid #141414;box-shadow:5px 5px 0 #141414}
+  body.t4 .t-btn,body.t4 .font-ctrl{border:2px solid #141414;box-shadow:2px 2px 0 #141414}
+  body.t4 .btn-okay{border-radius:999px;border:2px solid #141414;box-shadow:3px 3px 0 #F7C631}
+  body.t4 .btn-prev{border-radius:999px;border:2px solid #141414;box-shadow:2px 2px 0 #141414}
+
+  /* 5. doodletopia 옐로우 & 세이지 동화책 */
+  body.t5{
+    --bg:#C9D89E;--card:#FBF9EE;--ink:#2B3856;--ink-soft:#3C4B6B;--muted:#6D7B8D;
+    --accent:#3A4B7C;--accent-deep:#2B3856;--accent-soft:#EBF2FE;--accent-line:#6D80AB;
+    --accent-text:#FFFFFF;--line:#DCE3C6;
+    background:#C9D89E;
+  }
+  body.t5 .top-strip{display:block;background:#F3D557;color:#2B3856;border-bottom:1.5px solid #6D80AB}
+  body.t5 .header{background:#BBD0EC;color:#2B3856;border-radius:20px;border:2px solid #6D80AB;box-shadow:0 4px 0 #8EA5C7}
+  body.t5 .h-badge{background:#FFF;color:#2B3856;border:1.5px solid #6D80AB}
+  body.t5 .h-bar-bg{background:rgba(255,255,255,.65)}
+  body.t5 .h-bar-fill{background:#3A4B7C}
+  body.t5 .reader{border-radius:20px;border:2px solid #6D80AB;box-shadow:0 6px 0 rgba(58,75,124,.14)}
+  body.t5 .btn-okay{border-radius:999px;background:#3A4B7C}
+  body.t5 .btn-prev{border-radius:999px}
+
+  /* 6. Pink Shop 코랄핑크 & 스카이블루 모던 플라워 */
+  body.t6{
+    --bg:#FDF6E6;--card:#FFFFFF;--ink:#232022;--ink-soft:#3F3A3D;--muted:#8C7C80;
+    --accent:#5AA4CE;--accent-deep:#367FA8;--accent-soft:#FCE9ED;--accent-line:#EC7B8C;
+    --accent-text:#FFFFFF;--line:#F2E1E4;
+    background:linear-gradient(90deg,#EC7B8C 0,#EC7B8C 12px,#FDF6E6 12px,#FDF6E6 calc(100% - 12px),#EC7B8C calc(100% - 12px));
+  }
+  body.t6 .header{background:#5AA4CE;color:#FFF;border-radius:20px;border:2px solid #EC7B8C;box-shadow:0 6px 16px rgba(90,164,206,.24)}
+  body.t6 .h-badge{background:#EC7B8C;color:#FFF;border:0}
+  body.t6 .h-bar-bg{background:rgba(255,255,255,.28)}
+  body.t6 .h-bar-fill{background:#F7D65B}
+  body.t6 .reader{border-radius:22px;border:2px solid #EC7B8C;box-shadow:0 8px 20px rgba(236,123,140,.14)}
+  body.t6 .btn-okay{border-radius:16px;background:#EC7B8C}
+  body.t6 .btn-prev{border-radius:16px;border-color:#5AA4CE;color:#367FA8}
+
+  /* 7. 핑크 & 에메랄드그린 */
+  body.t7{
+    --bg:#FFFDF9;--card:#FFFFFF;--ink:#1D382B;--ink-soft:#314E40;--muted:#758C80;
+    --accent:#2E7353;--accent-deep:#21553D;--accent-soft:#FBE8ED;--accent-line:#2E7353;
+    --accent-text:#FFFFFF;--line:#E5ECE8;
+    background:#FFFDF9;
+  }
+  body.t7 .header{background:#2E7353;color:#FFF;border-radius:18px;border:2px solid #1F513A;box-shadow:0 6px 16px rgba(46,115,83,.2)}
+  body.t7 .h-badge{background:#E89D24;color:#FFF;border:0}
+  body.t7 .h-bar-bg{background:rgba(255,255,255,.22)}
+  body.t7 .h-bar-fill{background:#F7D3DA}
+  body.t7 .reader{border-radius:20px;border:2px solid #2E7353;box-shadow:0 0 0 4px #FBE8ED}
+  body.t7 .btn-okay{border-radius:14px;background:#2E7353}
+  body.t7 .btn-prev{border-radius:14px}
+
+  /* 8. Cupet 파스텔 모눈 & 키치 옐로우 */
+  body.t8{
+    --bg:#FFFBF2;--card:#FFFFFF;--ink:#1F1D1A;--ink-soft:#393530;--muted:#7E776E;
+    --accent:#F4C83C;--accent-deep:#1F1D1A;--accent-soft:#F7D9E3;--accent-line:#6DB6E0;
+    --accent-text:#1F1D1A;--line:#E8E2D6;
+    background-color:#FFFBF2;
+    background-image:
+      linear-gradient(rgba(147,208,236,.42) 1.5px, transparent 1.5px),
+      linear-gradient(90deg, rgba(244,183,200,.36) 1.5px, transparent 1.5px);
+    background-size:24px 24px;
+  }
+  body.t8 .top-strip{display:block;background:#FDE16D;color:#1F1D1A;border-bottom:1.5px solid #1F1D1A}
+  body.t8 .header{background:#FDE16D;color:#1F1D1A;border-radius:16px;border:2px solid #1F1D1A;box-shadow:4px 4px 0 #6DB6E0}
+  body.t8 .h-badge{background:#F4A7BE;color:#1F1D1A;border:1.5px solid #1F1D1A}
+  body.t8 .h-bar-bg{background:rgba(31,29,26,.14)}
+  body.t8 .h-bar-fill{background:#1F1D1A}
+  body.t8 .reader{border-radius:18px;border:2px solid #1F1D1A;box-shadow:5px 5px 0 #F4A7BE}
+  body.t8 .btn-okay{border-radius:999px;border:2px solid #1F1D1A;box-shadow:3px 3px 0 #6DB6E0}
+  body.t8 .btn-prev{border-radius:999px;border:2px solid #1F1D1A;background:#FFF}
+</style>
+</head>
+<body class="t1">
+<div class="bg-deco" id="bg-deco" aria-hidden="true"></div>
+
+<div class="top-strip" id="top-strip">ENOCH · A BOOK WITH A STORY · READ &amp; OKAY</div>
+
+<div class="wrap">
+  <header class="header">
+    <div class="h-top">
+      <span class="h-badge" id="h-badge">📜 BOOK OF ENOCH</span>
+      <div class="h-right">
+        <span class="h-prog-text" id="prog-text">0 / 108편</span>
+        <button type="button" class="h-menu-btn" id="open-num-menu">☰ 장 선택</button>
+      </div>
+    </div>
+    <h1 class="h-title" id="h-title">Loading…</h1>
+    <div class="h-bar-bg"><div class="h-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="h-deco" id="h-deco" aria-hidden="true"></div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <button type="button" class="t-btn" id="open-toc">📖 챕터 목록 (108편)</button>
+      <div class="lang-ctrl" id="lang-ctrl" role="group" aria-label="Language">
+        <button type="button" class="lang-btn on" id="lang-en" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" id="lang-fr" data-lang="fr">FR</button>
+      </div>
+    </div>
+    <div class="font-ctrl" aria-label="글자 크기">
+      <button type="button" class="f-btn" id="fs-down">가-</button>
+      <span class="f-cur" id="fs-cur">15</span>
+      <button type="button" class="f-btn" id="fs-up">가+</button>
+    </div>
+  </div>
+
+  <main class="reader" id="reader">
+    <div class="deco-row">
+      <button type="button" class="top-nav-btn" id="top-prev" aria-label="Previous chapter">‹</button>
+      <div class="deco-top" id="deco-top" aria-hidden="true"></div>
+      <button type="button" class="top-nav-btn" id="top-next" aria-label="Next chapter">›</button>
+    </div>
+    <div class="chap-head">
+      <span class="chap-pill" id="chap-pill">Chapter 1</span>
+      <h2 class="chap-name" id="chap-name">Loading…</h2>
+      <div class="tr-row">
+        <button type="button" class="tr-btn" id="btn-tr">🌐 한국어 번역</button>
+        <span class="tr-status" id="tr-status"></span>
+      </div>
+    </div>
+    <div class="paras" id="paras"></div>
+    <div class="deco-bottom" id="deco-bottom" aria-hidden="true"></div>
+  </main>
+
+  <div class="actions">
+    <button type="button" class="btn-prev" id="btn-prev">‹ 이전</button>
+    <button type="button" class="btn-okay" id="btn-okay">OKAY · 다음 편으로 ›</button>
+  </div>
+</div>
+
+<div class="sheet-back" id="sheet-back"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title">
+  <div class="s-top">
+    <div>
+      <div class="s-title" id="s-title">📖 에녹서 챕터</div>
+      <div class="s-sub" id="s-sub">장마다 8가지 디자인 테마가 순서대로 바뀌어요</div>
+    </div>
+    <button type="button" class="s-close" id="s-close" aria-label="닫기">✕</button>
+  </div>
+  <div class="s-jumps" id="s-jumps"></div>
+  <div class="num-grid" id="num-grid" style="display:none"></div>
+  <div class="s-list" id="s-list"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="chapters_en.js"></script>
+<script src="chapters_fr.js"></script>
+<script>
+(function(){
+  var LS = 'enoch_pub_';
+  var LANGS = {
+    en: { code:'en', data: window.ENOCH_EN || [], google:'en', name:'English' },
+    fr: { code:'fr', data: window.ENOCH_FR || [], google:'fr', name:'Français' }
+  };
+
+  function lsGet(k){ try { return localStorage.getItem(LS + k); } catch(e){ return null; } }
+  function lsSet(k, v){ try { localStorage.setItem(LS + k, v); } catch(e){} }
+  function lsDel(k){ try { localStorage.removeItem(LS + k); } catch(e){} }
+
+  var lang = lsGet('lang');
+  if (!LANGS[lang] || !LANGS[lang].data.length) lang = 'en';
+
+  function DATA(){ return LANGS[lang].data; }
+
+  function readCur(code){
+    var v = parseInt(lsGet('cur_' + code) || '1', 10);
+    if (isNaN(v) || v < 1) v = 1;
+    var total = LANGS[code].data.length || 1;
+    if (v > total) v = total;
+    return v;
+  }
+
+  var cur = { en: readCur('en'), fr: readCur('fr') };
+  var curId = cur[lang];
+
+  var fontSize = parseInt(lsGet('fs') || '15', 10);
+  if (isNaN(fontSize) || fontSize < 13 || fontSize > 21) fontSize = 15;
+
+  /* 읽음 표시는 언어별로 따로 관리한다 */
+  function doneKey(code, id){ return 'done_' + code + '_' + id; }
+  function isDone(id){ return lsGet(doneKey(lang, id)) === '1'; }
+  function setDone(id){ lsSet(doneKey(lang, id), '1'); }
+  function unsetDone(id){ lsDel(doneKey(lang, id)); }
+  function toggleDone(id){
+    if (isDone(id)) { unsetDone(id); return false; }
+    setDone(id); return true;
+  }
+  function doneCount(){
+    var d = DATA(), c = 0;
+    for (var i = 0; i < d.length; i++) if (isDone(d[i].id)) c++;
+    return c;
+  }
+
+  /* 8가지 레퍼런스별 SVG 장식 */
+  var THEMES = [
+    {
+      cls: 't1',
+      badge: '💌 THEME 01 · STAMP',
+      strip: '',
+      bg: '',
+      hDeco: '<svg viewBox="0 0 320 20" style="width:100%;height:18px;margin-top:5px;display:block">'
+        + '<path d="M16 15 H42 A4 4 0 0 0 42 7 A6 6 0 0 0 30 5 A5 5 0 0 0 21 8 A3.5 3.5 0 0 0 16 15 Z" fill="rgba(255,255,255,.32)"/>'
+        + '<path d="M262 16 H298 A5 5 0 0 0 298 6 A7 7 0 0 0 284 4 A6 6 0 0 0 273 7 A4 4 0 0 0 262 16 Z" fill="rgba(255,255,255,.45)"/>'
+        + '<circle cx="155" cy="10" r="1.5" fill="rgba(255,255,255,.55)"/><circle cx="172" cy="7" r="1.2" fill="rgba(255,255,255,.45)"/><circle cx="212" cy="12" r="1.4" fill="#FDE16D" opacity=".8"/>'
+        + '</svg>',
+      top: '<svg viewBox="0 0 320 44" style="width:100%;height:42px;display:block">'
+        + '<text x="160" y="27" text-anchor="middle" font-size="18" font-weight="600" letter-spacing="3" fill="#1450A3">☁︎ ⋆⁺₊⋆ ☾ ⋆⁺₊⋆ ✩ ₊⁺</text>'
+        + '<circle cx="48" cy="14" r="2.2" fill="#E33E38"/><circle cx="272" cy="30" r="2.2" fill="#E33E38"/>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 18" style="width:100%;height:16px;display:block"><defs><pattern id="st1" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="16" r="5" fill="#1450A3" opacity=".18"/></pattern></defs><rect width="320" height="16" fill="url(#st1)"/></svg>'
+    },
+    {
+      cls: 't2',
+      badge: '🌸 THEME 02 · SCALLOP',
+      strip: '',
+      bg: '<svg viewBox="0 0 360 720" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M18 110c6-6 12 4 18-2s12 4 18-2" fill="none" stroke="#8FA85A" stroke-width="4" stroke-linecap="round" opacity=".55"/><path d="M306 540c6-6 12 4 18-2s12 4 18-2" fill="none" stroke="#E09DB2" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>',
+      hDeco: '<svg viewBox="0 0 320 18" preserveAspectRatio="none" style="width:calc(100% + 28px);margin:8px -14px -10px;height:14px;display:block"><path d="M0 18 Q16 0 32 18 T64 18 T96 18 T128 18 T160 18 T192 18 T224 18 T256 18 T288 18 T320 18 L320 18 L0 18 Z" fill="#FFF"/></svg>',
+      top: '<svg viewBox="0 0 320 62" style="width:100%;height:60px;display:block">'
+        + '<path d="M24 56 V26 A22 22 0 0 1 68 26 V56 Z" fill="#FBE9EF" stroke="#80A4D4" stroke-width="2"/>'
+        + '<path d="M46 20 l2.5 5 5.5.8-4 3.8 1 5.4-5-2.7-5 2.7 1-5.4-4-3.8 5.5-.8z" fill="#F18A38"/>'
+        + '<path d="M138 56 V26 A22 22 0 0 1 182 26 V56 Z" fill="#FFF3F6" stroke="#E09DB2" stroke-width="2"/>'
+        + '<path d="M160 36c-6-4-10-8-10-12a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-4 8-10 12z" fill="#E09DB2"/>'
+        + '<path d="M252 56 V26 A22 22 0 0 1 296 26 V56 Z" fill="#F2F6E8" stroke="#8FA85A" stroke-width="2"/>'
+        + '<circle cx="274" cy="30" r="8" fill="#8FA85A" opacity=".8"/><circle cx="277" cy="28" r="6" fill="#F2F6E8"/>'
+        + '<path d="M76 14 l4-6 3 7 6-3-4 6" fill="none" stroke="#F18A38" stroke-width="2.2" stroke-linecap="round"/>'
+        + '<path d="M210 16 c4-4 8 3 12-1s8 3 12-1" fill="none" stroke="#E09DB2" stroke-width="2.5" stroke-linecap="round"/>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 20" preserveAspectRatio="none" style="width:100%;height:18px;display:block"><path d="M0 10 Q16 0 32 10 T64 10 T96 10 T128 10 T160 10 T192 10 T224 10 T256 10 T288 10 T320 10" fill="none" stroke="#8FA85A" stroke-width="2.2"/></svg>'
+    },
+    {
+      cls: 't3',
+      badge: '🧸 THEME 03 · CREAM',
+      strip: '',
+      bg: '<svg viewBox="0 0 360 720" preserveAspectRatio="none" style="width:100%;height:100%"><ellipse cx="14" cy="220" rx="28" ry="12" transform="rotate(-24 14 220)" fill="none" stroke="#FFFDF7" stroke-width="1.6"/><ellipse cx="346" cy="480" rx="28" ry="12" transform="rotate(24 346 480)" fill="none" stroke="#FFFDF7" stroke-width="1.6"/></svg>',
+      hDeco: '',
+      top: '<svg viewBox="0 0 320 72" style="width:100%;height:68px;display:block">'
+        + '<path d="M0 32 Q20 16 40 32 T80 32 T120 32 T160 32 T200 32 T240 32 T280 32 T320 32 L320 64 Q300 72 280 64 T240 64 T200 64 T160 64 T120 64 T80 64 T40 64 T0 64 Z" fill="#F4D8DC" stroke="#6B5A4E" stroke-width="1.6"/>'
+        + '<g transform="translate(132,2)">'
+        + '<circle cx="14" cy="12" r="7" fill="#FFFDF7" stroke="#6B5A4E" stroke-width="1.6"/>'
+        + '<circle cx="42" cy="12" r="7" fill="#FFFDF7" stroke="#6B5A4E" stroke-width="1.6"/>'
+        + '<ellipse cx="28" cy="22" rx="18" ry="14" fill="#FFFDF7" stroke="#6B5A4E" stroke-width="1.6"/>'
+        + '<circle cx="22" cy="21" r="2" fill="#4D3D35"/><circle cx="34" cy="21" r="2" fill="#4D3D35"/>'
+        + '<ellipse cx="28" cy="25" rx="3" ry="2" fill="#6B5A4E"/>'
+        + '</g>'
+        + '<rect x="105" y="42" width="110" height="17" rx="8.5" fill="#FFFDF7" stroke="#6B5A4E" stroke-width="1.3"/>'
+        + '<text x="160" y="54" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4D3D35">special blessing</text>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 34" style="width:100%;height:32px;display:block">'
+        + '<rect x="10" y="4" width="90" height="24" rx="12" fill="#F4D8DC" stroke="#6B5A4E" stroke-width="1.2"/><text x="55" y="19" text-anchor="middle" font-size="9" fill="#4D3D35">★★★★★</text>'
+        + '<rect x="115" y="4" width="90" height="24" rx="12" fill="#F4D8DC" stroke="#6B5A4E" stroke-width="1.2"/><text x="160" y="19" text-anchor="middle" font-size="9" fill="#4D3D35">✦ PEACE ✦</text>'
+        + '<rect x="220" y="4" width="90" height="24" rx="12" fill="#F4D8DC" stroke="#6B5A4E" stroke-width="1.2"/><text x="265" y="19" text-anchor="middle" font-size="9" fill="#4D3D35">★★★★★</text>'
+        + '</svg>'
+    },
+    {
+      cls: 't4',
+      badge: '💬 THEME 04 · POP COMIC',
+      strip: '✦ A BOOK WITH A STORY · ENOCH CHAPTER · READ & CLICK OKAY ✦',
+      bg: '',
+      hDeco: '',
+      top: '<svg viewBox="0 0 320 56" style="width:100%;height:54px;display:block">'
+        + '<rect x="6" y="8" width="72" height="34" rx="10" fill="#FFF" stroke="#141414" stroke-width="2"/><path d="M22 42 l-4 9 12-9" fill="#FFF" stroke="#141414" stroke-width="2"/><text x="42" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#E34B3E">FOR YOU</text>'
+        + '<g transform="translate(122,4)">'
+        + '<path d="M14 14 l-6-10 12 6 M42 14 l6-10-12 6" fill="#FFF" stroke="#141414" stroke-width="2" stroke-linejoin="round"/>'
+        + '<ellipse cx="28" cy="24" rx="20" ry="15" fill="#FFF" stroke="#141414" stroke-width="2"/>'
+        + '<circle cx="21" cy="22" r="2.2" fill="#141414"/><circle cx="35" cy="22" r="2.2" fill="#141414"/><ellipse cx="28" cy="26" rx="2.8" ry="2" fill="#F7C631" stroke="#141414" stroke-width="1.2"/>'
+        + '</g>'
+        + '<rect x="234" y="8" width="80" height="34" rx="10" fill="#F7C631" stroke="#141414" stroke-width="2"/><path d="M286 42 l8 9-14-9" fill="#F7C631" stroke="#141414" stroke-width="2"/><text x="274" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#141414">HAPPY!</text>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 26" style="width:100%;height:24px;display:block"><rect x="10" y="3" width="60" height="20" rx="4" fill="#54B98A" stroke="#141414" stroke-width="1.6"/><text x="40" y="16.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#141414">STORY</text><line x1="82" y1="13" x2="238" y2="13" stroke="#141414" stroke-width="2" stroke-dasharray="4 4"/><rect x="250" y="3" width="60" height="20" rx="4" fill="#A9D7EB" stroke="#141414" stroke-width="1.6"/><text x="280" y="16.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#141414">PICK UP</text></svg>'
+    },
+    {
+      cls: 't5',
+      badge: '🌿 THEME 05 · STORYBOOK',
+      strip: '✿ WELCOME TO COZY MEADOWS · ENOCH STORYBOOK ✿',
+      bg: '',
+      hDeco: '<svg viewBox="0 0 320 34" preserveAspectRatio="none" style="width:calc(100% + 28px);margin:6px -14px -10px;height:28px;display:block">'
+        + '<ellipse cx="48" cy="14" rx="22" ry="9" fill="#FFF" opacity=".88"/><ellipse cx="268" cy="12" rx="24" ry="8" fill="#FFF" opacity=".88"/>'
+        + '<path d="M0 24 Q80 12 160 22 T320 18 L320 34 L0 34 Z" fill="#C9D89E" stroke="#6D80AB" stroke-width="1.4"/>'
+        + '<circle cx="34" cy="24" r="5" fill="#E45C4B"/><rect x="32" y="24" width="4" height="6" fill="#FFF"/>'
+        + '<rect x="274" y="14" width="14" height="10" fill="#D49A6A" stroke="#3A4B7C" stroke-width="1"/><polygon points="272,14 281,7 290,14" fill="#A55D43" stroke="#3A4B7C" stroke-width="1"/>'
+        + '</svg>',
+      top: '<svg viewBox="0 0 320 26" style="width:100%;height:24px;display:block"><circle cx="24" cy="13" r="8" fill="#F3D557"/><circle cx="24" cy="13" r="3" fill="#3A4B7C"/><line x1="42" y1="13" x2="278" y2="13" stroke="#DCE3C6" stroke-width="2"/><path d="M296 7l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" fill="#6D80AB"/></svg>',
+      bottom: '<svg viewBox="0 0 320 20" style="width:100%;height:18px;display:block"><line x1="0" y1="10" x2="128" y2="10" stroke="#6D80AB" stroke-width="1.2"/><text x="160" y="14" text-anchor="middle" font-size="11" fill="#3A4B7C">✿  ✦  ✿</text><line x1="192" y1="10" x2="320" y2="10" stroke="#6D80AB" stroke-width="1.2"/></svg>'
+    },
+    {
+      cls: 't6',
+      badge: '🌷 THEME 06 · PINK SHOP',
+      strip: '',
+      bg: '',
+      hDeco: '',
+      top: '<svg viewBox="0 0 320 62" style="width:100%;height:58px;display:block">'
+        + '<rect x="4" y="6" width="190" height="48" rx="14" fill="#5AA4CE"/>'
+        + '<text x="20" y="28" font-size="12" font-weight="700" fill="#FFF">Works of</text>'
+        + '<text x="20" y="45" font-size="13" font-weight="700" fill="#FFF">the week</text>'
+        + '<circle cx="164" cy="30" r="14" fill="#FFF"/><circle cx="164" cy="30" r="5" fill="#F7D65B"/>'
+        + '<g transform="translate(206,6)">'
+        + '<path d="M14 26 Q6 10 22 10 Q32 2 44 10 Q60 10 52 26 Q60 42 44 42 Q32 50 22 42 Q6 42 14 26 Z" fill="#FCE9ED" stroke="#EC7B8C" stroke-width="2"/>'
+        + '<path d="M32 34 V20" stroke="#65A765" stroke-width="2"/><path d="M26 20 Q32 10 38 20 Z" fill="#EC7B8C"/>'
+        + '</g>'
+        + '<g transform="translate(274,10)"><path d="M14 38 V18" stroke="#65A765" stroke-width="2"/><path d="M14 32 Q4 26 6 20 Q12 24 14 32 Z" fill="#77B977"/><path d="M8 18 Q14 4 20 18 Q14 22 8 18 Z" fill="#EC7B8C"/></g>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 26" style="width:100%;height:24px;display:block"><path d="M12 22 C12 10 32 10 32 22 C32 10 52 10 52 22 C52 10 72 10 72 22" fill="#FCE9ED" stroke="#5AA4CE" stroke-width="2"/><line x1="84" y1="14" x2="236" y2="14" stroke="#EC7B8C" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M248 22 C248 10 268 10 268 22 C268 10 288 10 288 22 C288 10 308 10 308 22" fill="#E4F1F8" stroke="#5AA4CE" stroke-width="2"/></svg>'
+    },
+    {
+      cls: 't7',
+      badge: '🍀 THEME 07 · EMERALD',
+      strip: '',
+      bg: '',
+      hDeco: '',
+      top: '<svg viewBox="0 0 320 26" style="width:100%;height:24px;display:block"><rect x="6" y="4" width="64" height="18" rx="9" fill="#FBE8ED" stroke="#2E7353" stroke-width="1.3"/><text x="38" y="16" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2E7353">BLESSED</text><line x1="80" y1="13" x2="286" y2="13" stroke="#E5ECE8" stroke-width="2"/><path d="M302 6l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#E89D24"/></svg>',
+      bottom: '<svg viewBox="0 0 320 18" style="width:100%;height:16px;display:block"><circle cx="136" cy="9" r="3" fill="#E89D24"/><circle cx="160" cy="9" r="3.5" fill="#2E7353"/><circle cx="184" cy="9" r="3" fill="#F29EB0"/></svg>'
+    },
+    {
+      cls: 't8',
+      badge: '🎀 THEME 08 · CUPET',
+      strip: 'LOVELY · FAITH · SHARE HAPPINESS TOGETHER',
+      bg: '',
+      hDeco: '',
+      top: '<svg viewBox="0 0 320 58" style="width:100%;height:54px;display:block">'
+        + '<g transform="translate(22,12)">'
+        + '<circle cx="18" cy="16" r="7" fill="#FFF" stroke="#1F1D1A" stroke-width="1.3"/><circle cx="26" cy="11" r="7" fill="#FFF" stroke="#1F1D1A" stroke-width="1.3"/><circle cx="32" cy="18" r="7" fill="#FFF" stroke="#1F1D1A" stroke-width="1.3"/><circle cx="25" cy="24" r="7" fill="#FFF" stroke="#1F1D1A" stroke-width="1.3"/><circle cx="18" cy="23" r="7" fill="#FFF" stroke="#1F1D1A" stroke-width="1.3"/>'
+        + '<circle cx="24" cy="18" r="5" fill="#FDE16D" stroke="#1F1D1A" stroke-width="1.3"/>'
+        + '</g>'
+        + '<g transform="translate(94,10)">'
+        + '<path d="M18 24 C6 14 4 28 18 26 Z" fill="#F4A7BE" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '<path d="M30 24 C42 14 44 28 30 26 Z" fill="#F4A7BE" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '<circle cx="24" cy="25" r="5" fill="#FDE16D" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '</g>'
+        + '<g transform="translate(154,10)">'
+        + '<path d="M20 34 c-8-6-13-11-13-16a7 7 0 0 1 13-2 7 7 0 0 1 13 2c0 5-5 10-13 16z" fill="#F4A7BE" stroke="#1F1D1A" stroke-width="1.6"/>'
+        + '<circle cx="15" cy="17" r="1.5" fill="#FFF"/>'
+        + '</g>'
+        + '<g transform="translate(216,12)">'
+        + '<path d="M10 18 Q18 6 26 18" fill="none" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '<circle cx="10" cy="23" r="5.5" fill="#E84A5F" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '<circle cx="26" cy="24" r="5.5" fill="#E84A5F" stroke="#1F1D1A" stroke-width="1.4"/>'
+        + '<path d="M15 8 l6-3-2 6z" fill="#A9DDF4" stroke="#1F1D1A" stroke-width="1.2"/>'
+        + '</g>'
+        + '<path d="M286 14 l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#A9DDF4" stroke="#1F1D1A" stroke-width="1.3"/>'
+        + '</svg>',
+      bottom: '<svg viewBox="0 0 320 14" preserveAspectRatio="none" style="width:100%;height:12px;display:block;border-radius:6px;overflow:hidden"><rect width="320" height="4" fill="#F4A7BE"/><rect y="4" width="320" height="4" fill="#FDE16D"/><rect y="8" width="320" height="4" fill="#93D0EC"/></svg>'
+    }
+  ];
+
+  var toastTimer = null;
+  function showToast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 1800);
+  }
+
+  function applyFont(){
+    document.getElementById('paras').style.fontSize = fontSize + 'px';
+    document.getElementById('fs-cur').textContent = fontSize;
+  }
+
+  /* ── 번역 상태 ── */
+  var koCache = {};          /* 메모리 캐시: lang -> id -> {t, p} */
+  var koShown = false;
+  var trBusy = false;
+  var trAbort = null;
+
+  function cacheKey(id){ return 'ko_' + lang + '_' + id; }
+  function readCache(id){
+    if (koCache[lang] && koCache[lang][id]) return koCache[lang][id];
+    try {
+      var raw = lsGet(cacheKey(id));
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.p || !obj.p.length) return null;
+      koCache[lang] = koCache[lang] || {};
+      koCache[lang][id] = obj;
+      return obj;
+    } catch(e){ return null; }
+  }
+  function writeCache(id, obj){
+    koCache[lang] = koCache[lang] || {};
+    koCache[lang][id] = obj;
+    try { lsSet(cacheKey(id), JSON.stringify(obj)); } catch(e){}
+  }
+
+  function setTrStatus(html){
+    document.getElementById('tr-status').innerHTML = html || '';
+  }
+
+  function googleLink(text){
+    var t = (text || '').slice(0, 1500);
+    return 'https://translate.google.com/?sl=' + LANGS[lang].google + '&tl=ko&op=translate&text=' + encodeURIComponent(t);
+  }
+
+  function splitChunks(text, max){
+    if (text.length <= max) return [text];
+    var parts = text.match(/[^.!?»]+[.!?»]*\s*/g) || [text];
+    var out = [], buf = '';
+    for (var i = 0; i < parts.length; i++) {
+      var s = parts[i];
+      if (s.length > max) {
+        if (buf) { out.push(buf); buf = ''; }
+        for (var j = 0; j < s.length; j += max) out.push(s.slice(j, j + max));
+        continue;
+      }
+      if (buf && (buf.length + s.length) > max) { out.push(buf); buf = s; }
+      else buf += s;
+    }
+    if (buf) out.push(buf);
+    return out;
+  }
+
+  function fetchJSON(url, ms){
+    return new Promise(function(resolve, reject){
+      var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+      var timer = setTimeout(function(){ if (ctl) ctl.abort(); reject(new Error('timeout')); }, ms || 14000);
+      fetch(url, ctl ? { signal: ctl.signal } : {}).then(function(r){
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function(j){ clearTimeout(timer); resolve(j); })
+        .catch(function(e){ clearTimeout(timer); reject(e); });
+    });
+  }
+
+  function viaGoogleGtx(text){
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + LANGS[lang].google
+      + '&tl=ko&dt=t&q=' + encodeURIComponent(text);
+    return fetchJSON(url).then(function(j){
+      if (!j || !j[0] || !j[0].length) throw new Error('bad shape');
+      var out = '';
+      for (var i = 0; i < j[0].length; i++) if (j[0][i] && j[0][i][0]) out += j[0][i][0];
+      if (!out) throw new Error('empty');
+      return out;
+    });
+  }
+
+  function viaGoogleChrome(text){
+    var url = 'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=' + LANGS[lang].google
+      + '&tl=ko&q=' + encodeURIComponent(text);
+    return fetchJSON(url).then(function(j){
+      if (typeof j === 'string') return j;
+      if (Array.isArray(j)) {
+        if (typeof j[0] === 'string') return j.join('');
+        if (Array.isArray(j[0]) && typeof j[0][0] === 'string') return j[0].join('');
+        if (j[0] && typeof j[0][0] === 'string') return j[0][0];
+      }
+      throw new Error('bad shape');
+    });
+  }
+
+  function viaMyMemory(text){
+    /* MyMemory takes short queries: split and translate piece by piece */
+    var parts = splitChunks(text, 450);
+    var out = [];
+    var chain = Promise.resolve();
+    parts.forEach(function(part){
+      chain = chain.then(function(){
+        var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(part)
+          + '&langpair=' + LANGS[lang].google + '|ko';
+        return fetchJSON(url).then(function(j){
+          var t = j && j.responseData && j.responseData.translatedText;
+          if (!t || /MYMEMORY WARNING|QUOTA|INVALID/i.test(t)) throw new Error('quota');
+          out.push(t);
+        });
+      });
+    });
+    return chain.then(function(){ return out.join(' '); });
+  }
+
+  function translateChunk(text){
+    return viaGoogleGtx(text)
+      .catch(function(){ return viaGoogleChrome(text); })
+      .catch(function(){ return viaMyMemory(text); });
+  }
+
+  function translateText(text){
+    var chunks = splitChunks(text, 900);
+    var out = [];
+    var chain = Promise.resolve();
+    chunks.forEach(function(chunk){
+      chain = chain.then(function(){
+        return translateChunk(chunk).then(function(r){ out.push(r); });
+      });
+    });
+    return chain.then(function(){ return out.join(' '); });
+  }
+
+  function trBtn(){
+    var b = document.getElementById('btn-tr');
+    b.classList.toggle('on', koShown);
+    b.textContent = koShown ? '🌐 원문 보기' : '🌐 한국어 번역';
+    b.disabled = trBusy;
+  }
+
+  function loadKo(){
+    var ch = DATA()[curId - 1];
+    if (!ch) return;
+    var cached = readCache(ch.id);
+    if (cached) {
+      koShown = true;
+      setTrStatus('한국어 번역 · 저장된 번역');
+      render();
+      return;
+    }
+    if (trBusy) return;
+    trBusy = true;
+    trBtn();
+    setTrStatus('번역 중…');
+    var items = [];
+    if (ch.title) items.push({ kind: 't', text: ch.title });
+    ch.paras.forEach(function(p){ items.push({ kind: 'p', text: p }); });
+    var result = { t: '', p: [] };
+    var idx = 0;
+    function step(){
+      if (idx >= items.length) return Promise.resolve(true);
+      var it = items[idx];
+      setTrStatus('번역 중… ' + (idx + 1) + ' / ' + items.length);
+      return translateText(it.text).then(function(tr){
+        if (it.kind === 't') result.t = tr;
+        else result.p.push(tr);
+        idx++;
+        return step();
+      });
+    }
+    step().then(function(){
+      writeCache(ch.id, result);
+      trBusy = false;
+      koShown = true;
+      setTrStatus('한국어 번역 · 기계 번역(Google)');
+      render();
+    }).catch(function(err){
+      trBusy = false;
+      koShown = false;
+      trBtn();
+      setTrStatus('번역을 불러오지 못했어요. <a href="' + googleLink(ch.paras[0] || ch.title)
+        + '" target="_blank" rel="noopener">Google 번역에서 열기 ↗</a>');
+      render();
+    });
+  }
+
+  function render(){
+    var d = DATA();
+    if (!d.length) {
+      document.getElementById('chap-name').textContent = 'Text could not be loaded.';
+      return;
+    }
+    if (curId > d.length) curId = d.length;
+    if (curId < 1) curId = 1;
+    var ch = d[curId - 1];
+    var th = THEMES[(curId - 1) % THEMES.length];
+
+    document.body.className = th.cls;
+    document.getElementById('bg-deco').innerHTML = th.bg;
+    document.getElementById('top-strip').textContent = th.strip || '';
+    document.getElementById('h-badge').textContent = th.badge;
+    document.getElementById('h-deco').innerHTML = th.hDeco;
+    document.getElementById('deco-top').innerHTML = th.top;
+    document.getElementById('deco-bottom').innerHTML = th.bottom;
+
+    var dc = doneCount();
+    var pct = Math.round((dc / d.length) * 100);
+    document.getElementById('prog-text').textContent = dc + ' / ' + d.length + '편 (' + pct + '%)';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('h-title').textContent = ch.label + (ch.title ? ' · ' + ch.title : '');
+
+    var pill = document.getElementById('chap-pill');
+    pill.textContent = ch.label + ' (' + ch.id + ' / ' + d.length + ')';
+    pill.className = 'chap-pill' + (isDone(ch.id) ? ' done' : '');
+
+    var ko = koShown ? readCache(ch.id) : null;
+    var nameEl = document.getElementById('chap-name');
+    var shownTitle = (ko && ko.t) ? ko.t : ch.title;
+    if (shownTitle) {
+      nameEl.textContent = shownTitle;
+      nameEl.style.display = '';
+    } else {
+      nameEl.style.display = 'none';
+    }
+
+    var parasEl = document.getElementById('paras');
+    parasEl.innerHTML = '';
+    parasEl.classList.toggle('ko', !!ko);
+    (ko ? ko.p : ch.paras).forEach(function(txt){
+      var p = document.createElement('p');
+      p.textContent = txt;
+      parasEl.appendChild(p);
+    });
+
+    document.getElementById('btn-prev').disabled = (curId <= 1);
+    document.getElementById('top-prev').disabled = (curId <= 1);
+    document.getElementById('top-next').disabled = (curId >= d.length);
+    var okayBtn = document.getElementById('btn-okay');
+    if (curId >= d.length) {
+      okayBtn.textContent = isDone(ch.id) ? '✓ 완독! 처음으로 돌아가기' : 'OKAY · 마지막 편 완료하기 ✓';
+    } else {
+      okayBtn.textContent = 'OKAY · 다음 편으로 ›';
+    }
+    document.getElementById('fs-cur').textContent = fontSize;
+    document.getElementById('paras').style.fontSize = fontSize + 'px';
+    trBtn();
+    if (!ko && !trBusy) {
+      var cached = readCache(ch.id);
+      if (cached) setTrStatus('한국어 번역 · 저장된 번역 (버튼을 눌러 보기)');
+      else setTrStatus('');
+    }
+  }
+
+  function goTo(id){
+    curId = id;
+    cur[lang] = curId;
+    lsSet('cur_' + lang, String(curId));
+    koShown = false;
+    setTrStatus('');
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openToc(){
+    var sheet = document.getElementById('sheet');
+    var back = document.getElementById('sheet-back');
+    var list = document.getElementById('s-list');
+    var jumps = document.getElementById('s-jumps');
+    var grid = document.getElementById('num-grid');
+    var d = DATA();
+    document.getElementById('s-title').textContent = '📖 에녹서 챕터';
+    document.getElementById('s-sub').textContent = '장마다 8가지 디자인 테마가 순서대로 바뀌어요';
+    jumps.style.display = 'flex';
+    list.style.display = 'block';
+    grid.style.display = 'none';
+
+    var ranges = [
+      { label: '1~25장', id: 1 },
+      { label: '26~50장', id: 26 },
+      { label: '51~75장', id: 51 },
+      { label: '76~91장', id: 76 },
+      { label: '92~108장', id: 92 },
+      { label: '지금 읽는 곳', id: curId }
+    ];
+    jumps.innerHTML = '';
+    list.innerHTML = '';
+
+    var itemEls = {};
+    d.forEach(function(ch){
+      var row = document.createElement('div');
+      row.className = 's-item' + (ch.id === curId ? ' cur' : '');
+      var left = document.createElement('div');
+      left.className = 's-left';
+      var num = document.createElement('div');
+      num.className = 's-num';
+      num.textContent = ch.label + ' · 테마 ' + (((ch.id - 1) % 8) + 1);
+      left.appendChild(num);
+      if (ch.title) {
+        var nm = document.createElement('div');
+        nm.className = 's-name';
+        nm.textContent = ch.title;
+        left.appendChild(nm);
+      }
+      var mark = document.createElement('span');
+      if (isDone(ch.id)) {
+        mark.className = 's-mark done';
+        mark.textContent = '읽음 ✓';
+      } else if (ch.id === curId) {
+        mark.className = 's-mark now';
+        mark.textContent = '읽는 중';
+      } else {
+        mark.className = 's-mark unread';
+        mark.textContent = 'new';
+      }
+      mark.style.cursor = 'pointer';
+      mark.addEventListener('click', function(e){
+        e.stopPropagation();
+        var keepScroll = list.scrollTop;
+        var nowDone = toggleDone(ch.id);
+        if (nowDone) {
+          mark.className = 's-mark done';
+          mark.textContent = '읽음 ✓';
+        } else if (ch.id === curId) {
+          mark.className = 's-mark now';
+          mark.textContent = '읽는 중';
+        } else {
+          mark.className = 's-mark unread';
+          mark.textContent = 'new';
+        }
+        var dc = doneCount();
+        var pct = Math.round((dc / d.length) * 100);
+        document.getElementById('prog-text').textContent = dc + ' / ' + d.length + '편 (' + pct + '%)';
+        document.getElementById('prog-fill').style.width = pct + '%';
+        if (ch.id === curId) {
+          document.getElementById('chap-pill').className = 'chap-pill' + (nowDone ? ' done' : '');
+        }
+        list.scrollTop = keepScroll;
+        showToast(ch.label + (nowDone ? ' 읽음으로 표시했어요 ✓' : ' 읽음 표시를 해제했어요'));
+      });
+      row.appendChild(left);
+      row.appendChild(mark);
+      row.addEventListener('click', function(){
+        goTo(ch.id);
+        closeToc();
+      });
+      list.appendChild(row);
+      itemEls[ch.id] = row;
+    });
+
+    ranges.forEach(function(r){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sj-chip';
+      b.textContent = r.label;
+      b.addEventListener('click', function(){
+        var el = itemEls[r.id];
+        if (el) list.scrollTo({ top: Math.max(0, el.offsetTop - 4), behavior: 'smooth' });
+      });
+      jumps.appendChild(b);
+    });
+
+    sheet.classList.add('open');
+    back.classList.add('open');
+    setTimeout(function(){
+      if (itemEls[curId]) list.scrollTop = Math.max(0, itemEls[curId].offsetTop - 60);
+    }, 40);
+  }
+
+  function openNumMenu(){
+    var sheet = document.getElementById('sheet');
+    var back = document.getElementById('sheet-back');
+    var list = document.getElementById('s-list');
+    var jumps = document.getElementById('s-jumps');
+    var grid = document.getElementById('num-grid');
+    document.getElementById('s-title').textContent = '🔢 전체 장 숫자 목록';
+    document.getElementById('s-sub').textContent = '원하는 장 번호를 누르면 바로 이동해요';
+    jumps.style.display = 'none';
+    list.style.display = 'none';
+    grid.style.display = 'grid';
+    grid.innerHTML = '';
+
+    DATA().forEach(function(ch){
+      var b = document.createElement('button');
+      b.type = 'button';
+      var cls = 'ng-btn';
+      if (ch.id === curId) cls += ' cur';
+      else if (isDone(ch.id)) cls += ' done';
+      b.className = cls;
+      b.textContent = String(ch.num);
+      b.addEventListener('click', function(){
+        goTo(ch.id);
+        closeToc();
+      });
+      grid.appendChild(b);
+    });
+
+    sheet.classList.add('open');
+    back.classList.add('open');
+  }
+
+  function closeToc(){
+    document.getElementById('sheet').classList.remove('open');
+    document.getElementById('sheet-back').classList.remove('open');
+  }
+
+  function setLang(next){
+    if (!LANGS[next] || next === lang) return;
+    cur[lang] = curId;
+    lsSet('cur_' + lang, String(curId));
+    lang = next;
+    lsSet('lang', lang);
+    curId = cur[lang];
+    koShown = false;
+    trBusy = false;
+    setTrStatus('');
+    document.documentElement.lang = (lang === 'fr') ? 'fr' : 'en';
+    document.getElementById('lang-en').classList.toggle('on', lang === 'en');
+    document.getElementById('lang-fr').classList.toggle('on', lang === 'fr');
+    render();
+    showToast(lang === 'fr' ? 'Français · traduction de 1906' : 'English · translation of 1912');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ── 이벤트 ── */
+  document.getElementById('chap-pill').addEventListener('click', function(){
+    var ch = DATA()[curId - 1];
+    if (!ch) return;
+    var nowDone = toggleDone(ch.id);
+    var dc = doneCount();
+    var pct = Math.round((dc / DATA().length) * 100);
+    document.getElementById('prog-text').textContent = dc + ' / ' + DATA().length + '편 (' + pct + '%)';
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('chap-pill').className = 'chap-pill' + (nowDone ? ' done' : '');
+    showToast(ch.label + (nowDone ? ' 읽음으로 표시했어요 ✓' : ' 읽음 표시를 해제했어요'));
+  });
+
+  document.getElementById('open-num-menu').addEventListener('click', openNumMenu);
+  document.getElementById('open-toc').addEventListener('click', openToc);
+  document.getElementById('s-close').addEventListener('click', closeToc);
+  document.getElementById('sheet-back').addEventListener('click', closeToc);
+
+  document.getElementById('lang-en').addEventListener('click', function(){ setLang('en'); });
+  document.getElementById('lang-fr').addEventListener('click', function(){ setLang('fr'); });
+  document.getElementById('btn-tr').addEventListener('click', function(){
+    if (trBusy) return;
+    if (koShown) {
+      koShown = false;
+      setTrStatus('원문을 보고 있어요');
+      render();
+    } else {
+      loadKo();
+    }
+  });
+
+  document.getElementById('fs-down').addEventListener('click', function(){
+    if (fontSize > 13) { fontSize--; lsSet('fs', String(fontSize)); applyFont(); }
+  });
+  document.getElementById('fs-up').addEventListener('click', function(){
+    if (fontSize < 21) { fontSize++; lsSet('fs', String(fontSize)); applyFont(); }
+  });
+
+  document.getElementById('btn-prev').addEventListener('click', function(){
+    if (curId > 1) goTo(curId - 1);
+  });
+  document.getElementById('top-prev').addEventListener('click', function(){
+    if (curId > 1) goTo(curId - 1);
+  });
+  document.getElementById('top-next').addEventListener('click', function(){
+    if (curId < DATA().length) goTo(curId + 1);
+  });
+
+  document.getElementById('btn-okay').addEventListener('click', function(){
+    var d = DATA();
+    var ch = d[curId - 1];
+    if (!ch) return;
+    setDone(ch.id);
+    if (curId < d.length) {
+      goTo(curId + 1);
+      showToast(ch.label + ' 완료! 다음 편으로 넘어왔어요');
+    } else {
+      if (this.textContent.indexOf('처음으로') !== -1) {
+        goTo(1);
+      } else {
+        render();
+        showToast('에녹서 108장 완독을 축하해요!');
+      }
+    }
+  });
+
+  document.getElementById('lang-en').classList.toggle('on', lang === 'en');
+  document.getElementById('lang-fr').classList.toggle('on', lang === 'fr');
+  document.documentElement.lang = (lang === 'fr') ? 'fr' : 'en';
+  document.getElementById('open-toc').textContent = '📖 챕터 목록 (' + DATA().length + '편)';
+
+  if (DATA().length) {
+    render();
+  } else {
+    document.getElementById('chap-name').textContent = '책 내용을 불러오지 못했어요.';
+  }
+})();
+</script>
+</body>
+</html>

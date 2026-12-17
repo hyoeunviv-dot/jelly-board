@@ -1,0 +1,31 @@
+{
+  "name": "Book of Enoch",
+  "short_name": "Enoch",
+  "description": "The Book of Enoch in English (R. H. Charles, 1912) and French (François Martin, 1906). Public domain, 108 chapters.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#E6ECF0",
+  "theme_color": "#1450A3",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
