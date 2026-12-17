@@ -297,10 +297,10 @@
     margin-top: -1px;
   }
   .sec-box {
-    background: #599AC9;
+    background: #4C8EBE;
     border: none;
     border-radius: 18px;
-    padding: 13px 14px;
+    padding: 14px 15px;
     color: #FFFFFF;
     position: relative;
     overflow: hidden;
@@ -309,7 +309,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
     position: relative;
     z-index: 1;
   }
@@ -319,11 +319,25 @@
     color: #365D7D;
   }
   .sauce-box .sec-label { color: #9E304B; }
-  .sec-box .sec-label { color: #FFFFFF; }
-  .sec-box .step-list { position: relative; z-index: 1; }
+  .sec-box .sec-label {
+    color: #FFFFFF;
+    font-size: 13.5px;
+    text-shadow: 0 1px 2px rgba(20, 60, 95, 0.22);
+  }
+  .sec-box .step-list { position: relative; z-index: 1; gap: 9px; }
+  .sec-box .step-item {
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.45;
+    text-shadow: 0 1px 2px rgba(20, 60, 95, 0.22);
+  }
   .sec-box .step-num {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
     background: #FFFFFF;
-    color: #599AC9;
+    color: #4C8EBE;
+    text-shadow: none;
   }
   .sec-box .step-item.done .step-num {
     background: var(--butter);
