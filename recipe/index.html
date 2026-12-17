@@ -297,16 +297,21 @@
     margin-top: -1px;
   }
   .sec-box {
-    background: var(--cream);
-    border: 1.5px solid var(--line);
-    border-radius: 15px;
-    padding: 10px 12px;
+    background: #599AC9;
+    border: none;
+    border-radius: 18px;
+    padding: 13px 14px;
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
   }
   .sec-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 8px;
+    position: relative;
+    z-index: 1;
   }
   .sec-label {
     font-size: 12px;
@@ -314,6 +319,26 @@
     color: #365D7D;
   }
   .sauce-box .sec-label { color: #9E304B; }
+  .sec-box .sec-label { color: #FFFFFF; }
+  .sec-box .step-list { position: relative; z-index: 1; }
+  .sec-box .step-num {
+    background: #FFFFFF;
+    color: #599AC9;
+  }
+  .sec-box .step-item.done .step-num {
+    background: var(--butter);
+    color: var(--ink);
+  }
+  .sec-box .step-item.done .step-txt {
+    color: rgba(255,255,255,0.68);
+  }
+  .step-deco {
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+    opacity: 0.9;
+    pointer-events: none;
+  }
   .btn-reset-chk {
     border: none;
     background: rgba(255,255,255,0.65);
@@ -769,6 +794,19 @@ function render() {
               <span class="sec-label">🍳 만드는 순서</span>
             </div>
             <div class="step-list">${stepsHtml}</div>
+            <svg class="step-deco" width="36" height="36" viewBox="0 0 60 60" aria-hidden="true">
+              <g transform="translate(30,30)">
+                <ellipse cx="0" cy="-13" rx="5.5" ry="9" fill="#FFFFFF"/>
+                <ellipse cx="0" cy="13" rx="5.5" ry="9" fill="#FFFFFF"/>
+                <ellipse cx="-13" cy="0" rx="9" ry="5.5" fill="#FFFFFF"/>
+                <ellipse cx="13" cy="0" rx="9" ry="5.5" fill="#FFFFFF"/>
+                <ellipse cx="-9" cy="-9" rx="5.5" ry="8" transform="rotate(-45 -9 -9)" fill="#FFFFFF"/>
+                <ellipse cx="9" cy="-9" rx="5.5" ry="8" transform="rotate(45 9 -9)" fill="#FFFFFF"/>
+                <ellipse cx="-9" cy="9" rx="5.5" ry="8" transform="rotate(45 -9 9)" fill="#FFFFFF"/>
+                <ellipse cx="9" cy="9" rx="5.5" ry="8" transform="rotate(-45 9 9)" fill="#FFFFFF"/>
+                <circle cx="0" cy="0" r="5.5" fill="#F7D469"/>
+              </g>
+            </svg>
           </div>` : ''}
 
         ${r.memo ? `
