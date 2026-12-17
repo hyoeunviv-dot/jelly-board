@@ -121,6 +121,24 @@
   .paras p{margin:0 0 12px}
   .paras p:last-child{margin-bottom:0}
   .paras.ko{font-family:var(--font-ui);line-height:1.85}
+  .w{cursor:pointer;border-radius:5px;padding:0 1px;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+  .w:hover,.w.active{background:var(--accent-soft);color:var(--accent-deep);box-shadow:inset 0 -2px 0 var(--accent-line)}
+  .word-bubble{position:fixed;z-index:95;max-width:min(230px,78vw);min-width:92px;
+    background:var(--card);color:var(--ink);border:2px solid var(--accent-line);border-radius:18px;
+    padding:7px 12px 8px;box-shadow:0 8px 22px rgba(0,0,0,.15),0 2px 0 var(--accent-soft);
+    display:none;opacity:0;transform:scale(.92) translateY(4px);
+    transition:opacity .15s ease,transform .15s ease}
+  .word-bubble.show{display:block;opacity:1;transform:scale(1) translateY(0)}
+  .wb-word{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11px;font-weight:700;color:var(--accent-deep);letter-spacing:.01em}
+  .wb-x{font-size:10px;opacity:.55;cursor:pointer;padding:0 2px}
+  .wb-meaning{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:2px;line-height:1.4;word-break:keep-all}
+  .wb-meaning.loading{font-size:12px;color:var(--muted);font-weight:600}
+  .wb-tail{position:absolute;bottom:-7px;width:12px;height:12px;background:var(--card);
+    border-right:2px solid var(--accent-line);border-bottom:2px solid var(--accent-line);
+    transform:translateX(-50%) rotate(45deg);border-radius:0 0 3px 0}
+  .word-bubble.below .wb-tail{bottom:auto;top:-7px;border-right:0;border-bottom:0;
+    border-left:2px solid var(--accent-line);border-top:2px solid var(--accent-line);border-radius:3px 0 0 0}
 
   /* ── 하단 버튼 ── */
   .actions{margin-top:14px;display:flex;align-items:center;gap:8px}
@@ -391,6 +409,11 @@
 </section>
 
 <div class="toast" id="toast"></div>
+<div class="word-bubble" id="word-bubble" role="dialog" aria-live="polite">
+  <div class="wb-word"><span id="wb-src"></span><span class="wb-x">✕</span></div>
+  <div class="wb-meaning" id="wb-ko"></div>
+  <span class="wb-tail" id="wb-tail"></span>
+</div>
 
 <script src="chapters_en.js"></script>
 <script src="chapters_fr.js"></script>
@@ -831,6 +854,115 @@
     });
   }
 
+  /* ── 단어 말풍선 번역 ── */
+  var wordCache = {};
+  var activeWordEl = null;
+  var wordReqSeq = 0;
+
+  function cleanWordForLookup(raw){
+    var m = raw.match(/^(?:[ldnsmjc]|qu)['’](.+)$/i);
+    return (m && m[1]) ? m[1] : raw;
+  }
+
+  function appendInteractiveText(el, txt){
+    var re = /([A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+(?:[-’'][A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+)?)/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(txt)) !== null) {
+      if (m.index > last) el.appendChild(document.createTextNode(txt.slice(last, m.index)));
+      var sp = document.createElement('span');
+      sp.className = 'w';
+      sp.textContent = m[0];
+      el.appendChild(sp);
+      last = re.lastIndex;
+    }
+    if (last < txt.length) el.appendChild(document.createTextNode(txt.slice(last)));
+  }
+
+  function hideWordBubble(){
+    var b = document.getElementById('word-bubble');
+    if (b) {
+      b.classList.remove('show');
+      b.style.display = '';
+    }
+    if (activeWordEl) {
+      activeWordEl.classList.remove('active');
+      activeWordEl = null;
+    }
+    wordReqSeq++;
+  }
+
+  function positionWordBubble(el){
+    var b = document.getElementById('word-bubble');
+    var tail = document.getElementById('wb-tail');
+    var rect = el.getBoundingClientRect();
+    b.classList.remove('below');
+    b.style.left = '0px';
+    b.style.top = '0px';
+    b.style.display = 'block';
+    var bw = b.offsetWidth;
+    var bh = b.offsetHeight;
+    var vw = window.innerWidth;
+    var cx = rect.left + rect.width / 2;
+    var left = Math.max(10, Math.min(vw - bw - 10, cx - bw / 2));
+    var top = rect.top - bh - 10;
+    if (top < 12) {
+      top = rect.bottom + 10;
+      b.classList.add('below');
+    }
+    b.style.left = left + 'px';
+    b.style.top = top + 'px';
+    var tailX = Math.max(16, Math.min(bw - 16, cx - left));
+    tail.style.left = tailX + 'px';
+  }
+
+  function showWordBubble(el){
+    var raw = (el.textContent || '').trim();
+    if (!raw) return;
+    if (activeWordEl === el && document.getElementById('word-bubble').classList.contains('show')) {
+      hideWordBubble();
+      return;
+    }
+    if (activeWordEl) activeWordEl.classList.remove('active');
+    activeWordEl = el;
+    el.classList.add('active');
+
+    var q = cleanWordForLookup(raw);
+    var key = lang + ':' + q.toLowerCase();
+    var srcEl = document.getElementById('wb-src');
+    var koEl = document.getElementById('wb-ko');
+    var b = document.getElementById('word-bubble');
+
+    srcEl.textContent = q;
+    b.classList.add('show');
+
+    if (wordCache[key]) {
+      koEl.classList.remove('loading');
+      koEl.textContent = wordCache[key];
+      positionWordBubble(el);
+      return;
+    }
+
+    koEl.classList.add('loading');
+    koEl.textContent = '💧 찾는 중…';
+    positionWordBubble(el);
+
+    var seq = ++wordReqSeq;
+    translateChunk(q).then(function(res){
+      if (seq !== wordReqSeq) return;
+      var out = (res || '').trim();
+      wordCache[key] = out || '(뜻 없음)';
+      koEl.classList.remove('loading');
+      koEl.textContent = wordCache[key];
+      positionWordBubble(el);
+    }).catch(function(){
+      if (seq !== wordReqSeq) return;
+      koEl.classList.remove('loading');
+      koEl.textContent = '찾지 못했어요';
+      positionWordBubble(el);
+    });
+  }
+
   function render(){
     var d = DATA();
     if (!d.length) {
@@ -861,10 +993,13 @@
     pill.className = 'chap-pill' + (isDone(ch.id) ? ' done' : '');
 
     var ko = koShown ? readCache(ch.id) : null;
+    hideWordBubble();
     var nameEl = document.getElementById('chap-name');
     var shownTitle = (ko && ko.t) ? ko.t : ch.title;
     if (shownTitle) {
-      nameEl.textContent = shownTitle;
+      nameEl.innerHTML = '';
+      if (ko) nameEl.textContent = shownTitle;
+      else appendInteractiveText(nameEl, shownTitle);
       nameEl.style.display = '';
     } else {
       nameEl.style.display = 'none';
@@ -875,7 +1010,8 @@
     parasEl.classList.toggle('ko', !!ko);
     (ko ? ko.p : ch.paras).forEach(function(txt){
       var p = document.createElement('p');
-      p.textContent = txt;
+      if (ko) p.textContent = txt;
+      else appendInteractiveText(p, txt);
       parasEl.appendChild(p);
     });
 
@@ -1087,6 +1223,22 @@
   document.getElementById('open-toc').addEventListener('click', openToc);
   document.getElementById('s-close').addEventListener('click', closeToc);
   document.getElementById('sheet-back').addEventListener('click', closeToc);
+
+  document.getElementById('reader').addEventListener('click', function(e){
+    var w = e.target.closest ? e.target.closest('.w') : null;
+    if (w) {
+      e.stopPropagation();
+      showWordBubble(w);
+    }
+  });
+  document.getElementById('word-bubble').addEventListener('click', function(e){
+    e.stopPropagation();
+    hideWordBubble();
+  });
+  document.addEventListener('click', function(){ hideWordBubble(); });
+  window.addEventListener('scroll', function(){
+    if (document.getElementById('word-bubble').classList.contains('show')) hideWordBubble();
+  }, { passive: true });
 
   document.getElementById('lang-en').addEventListener('click', function(){ setLang('en'); });
   document.getElementById('lang-fr').addEventListener('click', function(){ setLang('fr'); });
