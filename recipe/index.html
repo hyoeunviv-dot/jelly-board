@@ -645,7 +645,7 @@
   </div>
 
   <div class="search-row">
-    <input type="search" class="search-input" id="search" placeholder="요리 이름이나 재료 검색...">
+    <input type="search" class="search-input" id="search" placeholder="요리 이름으로 검색...">
     <button type="button" class="btn-all" id="btn-all">all</button>
   </div>
 
@@ -784,8 +784,7 @@ function render() {
   const q = searchText.trim().toLowerCase();
   const filtered = all.filter(r => {
     if (q) {
-      const hay = [r.t, r.desc, ...(r.sauce || []), ...(r.ings || [])].join(' ').toLowerCase();
-      return hay.includes(q);
+      return (r.t || '').toLowerCase().includes(q);
     }
     if (currentFilter === 'fav' && !r.fav) return false;
     if (currentFilter !== 'all' && currentFilter !== 'fav' && normCat(r.cat) !== currentFilter) return false;
