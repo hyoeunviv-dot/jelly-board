@@ -606,10 +606,11 @@
   }
 
   /* ── 번역 상태 ── */
-  var koCache = {};          /* 메모리 캐시: lang -> id -> {t, p} */
+  var koCache = {};          /* 메모리 캐시: lang -> id -> {t, p, src} */
   var koShown = false;
   var trBusy = false;
-  var trAbort = null;
+  var lastProvider = '';
+  var trFailed = false;
 
   function cacheKey(id){ return 'ko_' + lang + '_' + id; }
   function readCache(id){
@@ -715,9 +716,13 @@
   }
 
   function translateChunk(text){
-    return viaGoogleGtx(text)
-      .catch(function(){ return viaGoogleChrome(text); })
-      .catch(function(){ return viaMyMemory(text); });
+    return viaGoogleGtx(text).then(function(r){ lastProvider = 'Google'; return r; })
+      .catch(function(){
+        return viaGoogleChrome(text).then(function(r){ lastProvider = 'Google'; return r; });
+      })
+      .catch(function(){
+        return viaMyMemory(text).then(function(r){ lastProvider = 'MyMemory'; return r; });
+      });
   }
 
   function translateText(text){
@@ -750,13 +755,14 @@
       return;
     }
     if (trBusy) return;
+    trFailed = false;
     trBusy = true;
     trBtn();
     setTrStatus('번역 중…');
     var items = [];
     if (ch.title) items.push({ kind: 't', text: ch.title });
     ch.paras.forEach(function(p){ items.push({ kind: 'p', text: p }); });
-    var result = { t: '', p: [] };
+    var result = { t: '', p: [], src: '' };
     var idx = 0;
     function step(){
       if (idx >= items.length) return Promise.resolve(true);
@@ -770,13 +776,14 @@
       });
     }
     step().then(function(){
+      result.src = lastProvider || 'Google';
       writeCache(ch.id, result);
       trBusy = false;
       koShown = true;
-      setTrStatus('한국어 번역 · 기계 번역(Google)');
       render();
     }).catch(function(err){
       trBusy = false;
+      trFailed = true;
       koShown = false;
       trBtn();
       setTrStatus('번역을 불러오지 못했어요. <a href="' + googleLink(ch.paras[0] || ch.title)
@@ -845,9 +852,9 @@
     document.getElementById('fs-cur').textContent = fontSize;
     document.getElementById('paras').style.fontSize = fontSize + 'px';
     trBtn();
-    if (!ko && !trBusy) {
-      var cached = readCache(ch.id);
-      if (cached) setTrStatus('한국어 번역 · 저장된 번역 (버튼을 눌러 보기)');
+    if (!trBusy && !trFailed) {
+      if (ko) setTrStatus('한국어 번역 · ' + (ko.src || 'Google') + ' 기계 번역');
+      else if (readCache(ch.id)) setTrStatus('한국어 번역 저장됨 · 버튼을 누르면 보여요');
       else setTrStatus('');
     }
   }
@@ -857,6 +864,7 @@
     cur[lang] = curId;
     lsSet('cur_' + lang, String(curId));
     koShown = false;
+    trFailed = false;
     setTrStatus('');
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1013,6 +1021,7 @@
     curId = cur[lang];
     koShown = false;
     trBusy = false;
+    trFailed = false;
     setTrStatus('');
     document.documentElement.lang = (lang === 'fr') ? 'fr' : 'en';
     document.getElementById('lang-en').classList.toggle('on', lang === 'en');
