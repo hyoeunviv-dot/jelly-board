@@ -1,0 +1,16 @@
+{
+  "name": "레시피 북",
+  "short_name": "레시피 북",
+  "start_url": "/jelly-board/recipe/",
+  "scope": "/jelly-board/recipe/",
+  "display": "standalone",
+  "background_color": "#FFF9F2",
+  "theme_color": "#C8433A",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
