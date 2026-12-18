@@ -290,6 +290,15 @@
     -webkit-touch-callout: none;
     transition: transform 0.14s ease, opacity 0.14s ease;
   }
+  .card * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .card select, .card input, .card textarea {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
   .card.drag-source {
     opacity: 0.28;
     border-style: dashed;
@@ -298,9 +307,9 @@
     position: fixed;
     z-index: 90;
     pointer-events: none;
-    opacity: 0.95;
-    transform: scale(1.02);
-    box-shadow: 0 14px 32px rgba(236, 106, 132, 0.28);
+    opacity: 0.96;
+    transform: scale(1.03);
+    box-shadow: 0 16px 36px rgba(236, 106, 132, 0.34);
     margin: 0;
   }
   .card-head {
@@ -1210,49 +1219,82 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     setTimeout(() => { justDragged = false; }, 140);
   }
 
-  listEl.addEventListener('pointerdown', e => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if (e.target.closest('select, input, textarea')) return;
-    const card = e.target.closest('.card');
-    if (!card) return;
+  let touchActive = false;
+  let mouseActive = false;
+
+  function beginPress(card, cx, cy) {
     clearTimer();
-    pointerId = e.pointerId;
-    startX = e.clientX;
-    startY = e.clientY;
+    startX = cx;
+    startY = cy;
     pressTimer = setTimeout(() => {
       pressTimer = null;
       startDrag(card, startX, startY);
-    }, 420);
-  });
+    }, 350);
+  }
 
-  window.addEventListener('pointermove', e => {
-    if (pointerId !== null && e.pointerId !== pointerId) return;
+  function movePress(cx, cy, preventFn) {
     if (pressTimer) {
-      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+      if (Math.hypot(cx - startX, cy - startY) > 14) {
         clearTimer();
-        pointerId = null;
+        touchActive = false;
+        mouseActive = false;
       }
       return;
     }
     if (!dragCard || !ghostEl) return;
-    e.preventDefault();
-    lastClientY = e.clientY;
-    ghostEl.style.left = (e.clientX - offsetX) + 'px';
-    ghostEl.style.top = (e.clientY - offsetY) + 'px';
-    repositionUnderPointer(e.clientY, e.clientX);
+    if (preventFn) preventFn();
+    lastClientY = cy;
+    ghostEl.style.left = (cx - offsetX) + 'px';
+    ghostEl.style.top = (cy - offsetY) + 'px';
+    repositionUnderPointer(cy, cx);
+  }
+
+  listEl.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { clearTimer(); endDrag(); return; }
+    if (e.target.closest('button, select, input, textarea')) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    touchActive = true;
+    const t = e.touches[0];
+    beginPress(card, t.clientX, t.clientY);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', e => {
+    if (!touchActive && !dragCard) return;
+    const t = e.touches[0];
+    if (!t) return;
+    movePress(t.clientX, t.clientY, () => e.preventDefault());
   }, { passive: false });
 
-  window.addEventListener('pointerup', e => {
-    if (pointerId !== null && e.pointerId !== pointerId) return;
+  window.addEventListener('touchend', () => {
+    touchActive = false;
     endDrag();
   });
-  window.addEventListener('pointercancel', e => {
-    if (pointerId !== null && e.pointerId !== pointerId) return;
+  window.addEventListener('touchcancel', () => {
+    touchActive = false;
     endDrag();
   });
-  window.addEventListener('touchmove', e => {
-    if (dragCard) e.preventDefault();
-  }, { passive: false });
+
+  listEl.addEventListener('mousedown', e => {
+    if (e.button !== 0 || touchActive) return;
+    if (e.target.closest('button, select, input, textarea')) return;
+    const card = e.target.closest('.card');
+    if (!card) return;
+    mouseActive = true;
+    beginPress(card, e.clientX, e.clientY);
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!mouseActive) return;
+    movePress(e.clientX, e.clientY, () => e.preventDefault());
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!mouseActive) return;
+    mouseActive = false;
+    endDrag();
+  });
+
   listEl.addEventListener('contextmenu', e => {
     if (e.target.closest('.card')) e.preventDefault();
   });
