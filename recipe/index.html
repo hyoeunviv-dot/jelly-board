@@ -1144,11 +1144,11 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function runAutoScroll() {
     if (!dragCard) return;
-    const topZone = 110;
-    const botZone = window.innerHeight - 80;
+    const topZone = 165;
+    const botZone = window.innerHeight - 135;
     let dy = 0;
-    if (lastClientY < topZone) dy = -Math.max(4, (topZone - lastClientY) * 0.16);
-    else if (lastClientY > botZone) dy = Math.max(4, (lastClientY - botZone) * 0.16);
+    if (lastClientY < topZone) dy = -Math.min(12, Math.max(4, (topZone - lastClientY) * 0.14));
+    else if (lastClientY > botZone) dy = Math.min(12, Math.max(4, (lastClientY - botZone) * 0.14));
     if (dy !== 0) {
       window.scrollBy(0, dy);
       repositionUnderPointer(lastClientY);
@@ -1158,6 +1158,31 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function repositionUnderPointer(clientY, clientX) {
     if (!dragCard) return;
+    if (window.innerWidth < 640) {
+      let moved = true;
+      let guard = 0;
+      while (moved && guard++ < 8) {
+        moved = false;
+        const prev = dragCard.previousElementSibling;
+        if (prev && prev.classList.contains('card')) {
+          const pr = prev.getBoundingClientRect();
+          if (clientY <= pr.bottom - 8) {
+            listEl.insertBefore(dragCard, prev);
+            moved = true;
+            continue;
+          }
+        }
+        const next = dragCard.nextElementSibling;
+        if (next && next.classList.contains('card')) {
+          const nr = next.getBoundingClientRect();
+          if (clientY >= nr.top + 8) {
+            listEl.insertBefore(dragCard, next.nextSibling);
+            moved = true;
+          }
+        }
+      }
+      return;
+    }
     const cards = Array.from(listEl.querySelectorAll('.card'));
     for (const c of cards) {
       if (c === dragCard) continue;
@@ -1180,14 +1205,16 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     dragCard = card;
     const rect = card.getBoundingClientRect();
     offsetX = cx - rect.left;
-    offsetY = cy - rect.top;
 
     ghostEl = card.cloneNode(true);
+    ghostEl.querySelectorAll('.sauce-box, .ing-box, .sec-box, .memo-box, .card-foot').forEach(el => el.remove());
     ghostEl.classList.add('drag-ghost');
     ghostEl.style.width = rect.width + 'px';
-    ghostEl.style.left = rect.left + 'px';
-    ghostEl.style.top = rect.top + 'px';
     document.body.appendChild(ghostEl);
+    const ghostH = ghostEl.getBoundingClientRect().height || 64;
+    offsetY = Math.min(Math.max(18, cy - rect.top), Math.max(24, ghostH - 12));
+    ghostEl.style.left = (cx - offsetX) + 'px';
+    ghostEl.style.top = (cy - offsetY) + 'px';
 
     card.classList.add('drag-source');
     document.body.style.overflow = 'hidden';
