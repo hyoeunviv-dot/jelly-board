@@ -300,18 +300,29 @@
     -webkit-user-select: auto;
     user-select: auto;
   }
+  .card.drag-source,
+  .cloud-banner.drag-source {
+    opacity: 0.25;
+  }
   .card.drag-source {
-    opacity: 0.28;
     border-style: dashed;
   }
   .drag-ghost {
     position: fixed;
+    left: 0;
+    top: 0;
     z-index: 90;
     pointer-events: none;
     opacity: 0.96;
-    transform: scale(1.03);
-    box-shadow: 0 16px 36px rgba(236, 106, 132, 0.34);
+    will-change: transform;
     margin: 0;
+  }
+  .card.drag-ghost {
+    box-shadow: 0 16px 36px rgba(236, 106, 132, 0.34);
+  }
+  body.is-dragging .card,
+  body.is-dragging .cloud-banner {
+    transition: none !important;
   }
   .card-head {
     display: flex;
@@ -642,7 +653,15 @@
     cursor: pointer;
     font-family: inherit;
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     transition: transform 0.12s ease;
+  }
+  .cloud-banner * {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .cloud-banner:active { transform: translate(2px, 2px); }
   .cloud-bg {
@@ -1014,7 +1033,7 @@ const CLOUD_PATH_B = "M22,12 L338,12 Q355,14 348,30 Q358,45 348,60 Q355,76 338,7
 function renderCloudBannerHtml(r, idx) {
   const path = idx % 2 === 0 ? CLOUD_PATH_A : CLOUD_PATH_B;
   return `
-    <button type="button" class="cloud-banner" data-open-detail="${esc(r.id)}">
+    <button type="button" class="cloud-banner" data-open-detail="${esc(r.id)}" data-id="${esc(r.id)}">
       <svg class="cloud-bg" viewBox="0 0 364 94" preserveAspectRatio="none" aria-hidden="true">
         <path d="${path}" transform="translate(4,4)" fill="#6B604C"/>
         <path d="${path}" fill="#F8D8DC" stroke="#5D533E" stroke-width="2" stroke-linejoin="round"/>
@@ -1264,14 +1283,17 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
 // 꾸욱 눌러서 드래그로 위아래 순서 변경
 (() => {
+  const ITEM_SEL = '.card, .cloud-banner';
   let pressTimer = null;
   let dragCard = null;
   let ghostEl = null;
   let startX = 0, startY = 0;
   let offsetX = 0, offsetY = 0;
-  let pointerId = null;
   let autoScrollRaf = null;
+  let moveRaf = null;
+  let pendingX = 0, pendingY = 0;
   let lastClientY = 0;
+  let lastRepositionY = -1e9;
 
   function clearTimer() {
     if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
@@ -1279,6 +1301,17 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function stopAutoScroll() {
     if (autoScrollRaf) { cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+  }
+
+  function stopMoveRaf() {
+    if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = null; }
+  }
+
+  function setGhostPos(cx, cy) {
+    if (!ghostEl) return;
+    const x = cx - offsetX;
+    const y = cy - offsetY;
+    ghostEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.03)`;
   }
 
   function runAutoScroll() {
@@ -1290,20 +1323,23 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     else if (lastClientY > botZone) dy = Math.min(12, Math.max(4, (lastClientY - botZone) * 0.14));
     if (dy !== 0) {
       window.scrollBy(0, dy);
-      repositionUnderPointer(lastClientY);
+      repositionUnderPointer(lastClientY, pendingX, true);
     }
     autoScrollRaf = requestAnimationFrame(runAutoScroll);
   }
 
-  function repositionUnderPointer(clientY, clientX) {
+  function repositionUnderPointer(clientY, clientX, force) {
     if (!dragCard) return;
+    if (!force && Math.abs(clientY - lastRepositionY) < 4) return;
+    lastRepositionY = clientY;
+
     if (window.innerWidth < 640) {
       let moved = true;
       let guard = 0;
-      while (moved && guard++ < 8) {
+      while (moved && guard++ < 6) {
         moved = false;
         const prev = dragCard.previousElementSibling;
-        if (prev && prev.classList.contains('card')) {
+        if (prev && prev.matches(ITEM_SEL)) {
           const pr = prev.getBoundingClientRect();
           if (clientY <= pr.bottom - 8) {
             listEl.insertBefore(dragCard, prev);
@@ -1312,7 +1348,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
           }
         }
         const next = dragCard.nextElementSibling;
-        if (next && next.classList.contains('card')) {
+        if (next && next.matches(ITEM_SEL)) {
           const nr = next.getBoundingClientRect();
           if (clientY >= nr.top + 8) {
             listEl.insertBefore(dragCard, next.nextSibling);
@@ -1322,7 +1358,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
       }
       return;
     }
-    const cards = Array.from(listEl.querySelectorAll('.card'));
+    const cards = Array.from(listEl.querySelectorAll(ITEM_SEL));
     for (const c of cards) {
       if (c === dragCard) continue;
       const r = c.getBoundingClientRect();
@@ -1352,18 +1388,21 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     document.body.appendChild(ghostEl);
     const ghostH = ghostEl.getBoundingClientRect().height || 64;
     offsetY = Math.min(Math.max(18, cy - rect.top), Math.max(24, ghostH - 12));
-    ghostEl.style.left = (cx - offsetX) + 'px';
-    ghostEl.style.top = (cy - offsetY) + 'px';
+    setGhostPos(cx, cy);
 
     card.classList.add('drag-source');
+    document.body.classList.add('is-dragging');
     document.body.style.overflow = 'hidden';
     if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
     lastClientY = cy;
+    pendingX = cx;
+    pendingY = cy;
+    lastRepositionY = -1e9;
     autoScrollRaf = requestAnimationFrame(runAutoScroll);
   }
 
   function persistVisibleOrder() {
-    const visibleIds = Array.from(listEl.querySelectorAll('.card')).map(c => c.dataset.id);
+    const visibleIds = Array.from(listEl.querySelectorAll(ITEM_SEL)).map(c => c.dataset.id).filter(Boolean);
     const fullIds = loadAll().map(r => r.id);
     const visibleSet = new Set(visibleIds);
     let vi = 0;
@@ -1374,13 +1413,14 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
   function endDrag() {
     clearTimer();
     stopAutoScroll();
+    stopMoveRaf();
     if (!dragCard) return;
     dragCard.classList.remove('drag-source');
+    document.body.classList.remove('is-dragging');
     if (ghostEl) { ghostEl.remove(); ghostEl = null; }
     document.body.style.overflow = '';
     persistVisibleOrder();
     dragCard = null;
-    pointerId = null;
     justDragged = true;
     setTimeout(() => { justDragged = false; }, 140);
   }
@@ -1395,7 +1435,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     pressTimer = setTimeout(() => {
       pressTimer = null;
       startDrag(card, startX, startY);
-    }, 350);
+    }, 260);
   }
 
   function movePress(cx, cy, preventFn) {
@@ -1409,16 +1449,23 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     }
     if (!dragCard || !ghostEl) return;
     if (preventFn) preventFn();
+    pendingX = cx;
+    pendingY = cy;
     lastClientY = cy;
-    ghostEl.style.left = (cx - offsetX) + 'px';
-    ghostEl.style.top = (cy - offsetY) + 'px';
-    repositionUnderPointer(cy, cx);
+    if (!moveRaf) {
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = null;
+        if (!dragCard || !ghostEl) return;
+        setGhostPos(pendingX, pendingY);
+        repositionUnderPointer(pendingY, pendingX, false);
+      });
+    }
   }
 
   listEl.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) { clearTimer(); endDrag(); return; }
-    if (e.target.closest('button, select, input, textarea')) return;
-    const card = e.target.closest('.card');
+    if (e.target.closest('button:not(.cloud-banner), select, input, textarea')) return;
+    const card = e.target.closest(ITEM_SEL);
     if (!card) return;
     touchActive = true;
     const t = e.touches[0];
@@ -1443,8 +1490,8 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   listEl.addEventListener('mousedown', e => {
     if (e.button !== 0 || touchActive) return;
-    if (e.target.closest('button, select, input, textarea')) return;
-    const card = e.target.closest('.card');
+    if (e.target.closest('button:not(.cloud-banner), select, input, textarea')) return;
+    const card = e.target.closest(ITEM_SEL);
     if (!card) return;
     mouseActive = true;
     beginPress(card, e.clientX, e.clientY);
@@ -1462,7 +1509,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
   });
 
   listEl.addEventListener('contextmenu', e => {
-    if (e.target.closest('.card')) e.preventDefault();
+    if (e.target.closest(ITEM_SEL)) e.preventDefault();
   });
 })();
 
