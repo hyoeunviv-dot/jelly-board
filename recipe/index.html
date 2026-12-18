@@ -909,28 +909,6 @@ function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function render() {
-  const all = loadAll();
-  const q = searchText.trim().toLowerCase();
-  const filtered = all.filter(r => {
-    if (q) {
-      return (r.t || '').toLowerCase().includes(q);
-    }
-    if (currentFilter === 'fav' && !r.fav) return false;
-    if (currentFilter !== 'all' && currentFilter !== 'fav' && normCat(r.cat) !== currentFilter) return false;
-    return true;
-  });
-
-  const listEl = document.getElementById('list');
-  if (!filtered.length) {
-    if (currentFilter === 'fav' && !q) {
-      listEl.innerHTML = `<div class="empty">아직 즐겨찾기한 레시피가 없어요.<br><b>list</b>나 분류에서 ♡를 눌러 자주 해 먹는 메뉴를 찜해 보세요!</div>`;
-    } else {
-      listEl.innerHTML = `<div class="empty">여기에 맞는 레시피가 아직 없어요.<br><b>+ 추가</b> 버튼으로 담아 보세요!</div>`;
-    }
-    return;
-  }
-
 function renderCardHtml(r) {
   const chk = loadChecks(r.id);
 
