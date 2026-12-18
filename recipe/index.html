@@ -86,16 +86,17 @@
   .btn-refresh-top:active { transform: rotate(90deg); }
   .brand-title {
     margin: 0;
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: -0.6px;
-    color: var(--ink);
+    line-height: 1;
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
-  .brand-title span {
-    color: var(--pink-frame);
-    font-style: italic;
-    font-weight: 800;
-    margin-left: 4px;
+  .brand-title-img {
+    width: 248px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
   }
   .brand-sub {
     margin: 3px 0 0;
@@ -632,7 +633,7 @@
 <div class="page-sheet">
   <div class="sticky-top">
     <header class="top-header">
-      <h1 class="brand-title">Recipe<span>Book</span></h1>
+      <h1 class="brand-title" aria-label="효은's recipe book"><img class="brand-title-img" src="title.png" alt="효은's recipe book"></h1>
       <p class="brand-sub" id="sub-count">A collection of homemade recipes, curated for your table</p>
       <button type="button" class="btn-refresh-top" id="btn-refresh" aria-label="새로고침" title="새로고침">↻</button>
     </header>
