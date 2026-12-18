@@ -285,6 +285,7 @@
     flex-direction: column;
     gap: 11px;
     min-width: 0;
+    contain: layout style;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
@@ -652,6 +653,8 @@
     justify-content: center;
     cursor: pointer;
     font-family: inherit;
+    contain: layout style;
+    touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
     user-select: none;
@@ -1294,6 +1297,8 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
   let pendingX = 0, pendingY = 0;
   let lastClientY = 0;
   let lastRepositionY = -1e9;
+  let touchActive = false;
+  let mouseActive = false;
 
   function clearTimer() {
     if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
@@ -1316,11 +1321,11 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function runAutoScroll() {
     if (!dragCard) return;
-    const topZone = 165;
-    const botZone = window.innerHeight - 135;
+    const topZone = 155;
+    const botZone = window.innerHeight - 125;
     let dy = 0;
-    if (lastClientY < topZone) dy = -Math.min(12, Math.max(4, (topZone - lastClientY) * 0.14));
-    else if (lastClientY > botZone) dy = Math.min(12, Math.max(4, (lastClientY - botZone) * 0.14));
+    if (lastClientY < topZone) dy = -Math.min(10, Math.max(3, (topZone - lastClientY) * 0.12));
+    else if (lastClientY > botZone) dy = Math.min(10, Math.max(3, (lastClientY - botZone) * 0.12));
     if (dy !== 0) {
       window.scrollBy(0, dy);
       repositionUnderPointer(lastClientY, pendingX, true);
@@ -1330,30 +1335,23 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function repositionUnderPointer(clientY, clientX, force) {
     if (!dragCard) return;
-    if (!force && Math.abs(clientY - lastRepositionY) < 4) return;
+    if (!force && Math.abs(clientY - lastRepositionY) < 6) return;
     lastRepositionY = clientY;
 
     if (window.innerWidth < 640) {
-      let moved = true;
-      let guard = 0;
-      while (moved && guard++ < 6) {
-        moved = false;
-        const prev = dragCard.previousElementSibling;
-        if (prev && prev.matches(ITEM_SEL)) {
-          const pr = prev.getBoundingClientRect();
-          if (clientY <= pr.bottom - 8) {
-            listEl.insertBefore(dragCard, prev);
-            moved = true;
-            continue;
-          }
+      const prev = dragCard.previousElementSibling;
+      if (prev && prev.matches(ITEM_SEL)) {
+        const pr = prev.getBoundingClientRect();
+        if (clientY <= pr.bottom - 10) {
+          listEl.insertBefore(dragCard, prev);
+          return;
         }
-        const next = dragCard.nextElementSibling;
-        if (next && next.matches(ITEM_SEL)) {
-          const nr = next.getBoundingClientRect();
-          if (clientY >= nr.top + 8) {
-            listEl.insertBefore(dragCard, next.nextSibling);
-            moved = true;
-          }
+      }
+      const next = dragCard.nextElementSibling;
+      if (next && next.matches(ITEM_SEL)) {
+        const nr = next.getBoundingClientRect();
+        if (clientY >= nr.top + 10) {
+          listEl.insertBefore(dragCard, next.nextSibling);
         }
       }
       return;
@@ -1376,6 +1374,28 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     }
   }
 
+  function onDragTouchMove(e) {
+    if (!dragCard || !ghostEl) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    if (!t) return;
+    scheduleMove(t.clientX, t.clientY);
+  }
+
+  function scheduleMove(cx, cy) {
+    pendingX = cx;
+    pendingY = cy;
+    lastClientY = cy;
+    if (!moveRaf) {
+      moveRaf = requestAnimationFrame(() => {
+        moveRaf = null;
+        if (!dragCard || !ghostEl) return;
+        setGhostPos(pendingX, pendingY);
+        repositionUnderPointer(pendingY, pendingX, false);
+      });
+    }
+  }
+
   function startDrag(card, cx, cy) {
     dragCard = card;
     const rect = card.getBoundingClientRect();
@@ -1392,12 +1412,12 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
     card.classList.add('drag-source');
     document.body.classList.add('is-dragging');
-    document.body.style.overflow = 'hidden';
     if (navigator.vibrate) try { navigator.vibrate(15); } catch {}
     lastClientY = cy;
     pendingX = cx;
     pendingY = cy;
     lastRepositionY = -1e9;
+    window.addEventListener('touchmove', onDragTouchMove, { passive: false });
     autoScrollRaf = requestAnimationFrame(runAutoScroll);
   }
 
@@ -1414,19 +1434,16 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     clearTimer();
     stopAutoScroll();
     stopMoveRaf();
-    if (!dragCard) return;
-    dragCard.classList.remove('drag-source');
+    window.removeEventListener('touchmove', onDragTouchMove);
     document.body.classList.remove('is-dragging');
     if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-    document.body.style.overflow = '';
+    if (!dragCard) return;
+    dragCard.classList.remove('drag-source');
     persistVisibleOrder();
     dragCard = null;
     justDragged = true;
     setTimeout(() => { justDragged = false; }, 140);
   }
-
-  let touchActive = false;
-  let mouseActive = false;
 
   function beginPress(card, cx, cy) {
     clearTimer();
@@ -1435,35 +1452,11 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     pressTimer = setTimeout(() => {
       pressTimer = null;
       startDrag(card, startX, startY);
-    }, 260);
-  }
-
-  function movePress(cx, cy, preventFn) {
-    if (pressTimer) {
-      if (Math.hypot(cx - startX, cy - startY) > 14) {
-        clearTimer();
-        touchActive = false;
-        mouseActive = false;
-      }
-      return;
-    }
-    if (!dragCard || !ghostEl) return;
-    if (preventFn) preventFn();
-    pendingX = cx;
-    pendingY = cy;
-    lastClientY = cy;
-    if (!moveRaf) {
-      moveRaf = requestAnimationFrame(() => {
-        moveRaf = null;
-        if (!dragCard || !ghostEl) return;
-        setGhostPos(pendingX, pendingY);
-        repositionUnderPointer(pendingY, pendingX, false);
-      });
-    }
+    }, 340);
   }
 
   listEl.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) { clearTimer(); endDrag(); return; }
+    if (e.touches.length !== 1) { endDrag(); return; }
     if (e.target.closest('button:not(.cloud-banner), select, input, textarea')) return;
     const card = e.target.closest(ITEM_SEL);
     if (!card) return;
@@ -1473,18 +1466,28 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
   }, { passive: true });
 
   window.addEventListener('touchmove', e => {
-    if (!touchActive && !dragCard) return;
+    if (!touchActive || dragCard) return;
     const t = e.touches[0];
     if (!t) return;
-    movePress(t.clientX, t.clientY, () => e.preventDefault());
-  }, { passive: false });
+    if (pressTimer && Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+      clearTimer();
+      touchActive = false;
+    }
+  }, { passive: true });
 
-  window.addEventListener('touchend', () => {
-    touchActive = false;
-    endDrag();
+  window.addEventListener('touchend', e => {
+    if (!e.touches || e.touches.length === 0) {
+      touchActive = false;
+      endDrag();
+    }
   });
   window.addEventListener('touchcancel', () => {
     touchActive = false;
+    endDrag();
+  });
+  window.addEventListener('blur', () => {
+    touchActive = false;
+    mouseActive = false;
     endDrag();
   });
 
@@ -1499,7 +1502,16 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   window.addEventListener('mousemove', e => {
     if (!mouseActive) return;
-    movePress(e.clientX, e.clientY, () => e.preventDefault());
+    if (pressTimer) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        clearTimer();
+        mouseActive = false;
+      }
+      return;
+    }
+    if (!dragCard || !ghostEl) return;
+    e.preventDefault();
+    scheduleMove(e.clientX, e.clientY);
   });
 
   window.addEventListener('mouseup', () => {
