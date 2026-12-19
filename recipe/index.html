@@ -264,14 +264,14 @@
 
   .grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin-top: 14px;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 6px;
+    margin-top: 10px;
     position: relative;
     z-index: 2;
   }
   @media (min-width: 640px) {
-    .grid { grid-template-columns: 1fr 1fr; }
+    .grid { grid-template-columns: 1fr 1fr 1fr; gap: 6px 8px; }
   }
 
   /* 레시피 카드 */
@@ -644,12 +644,12 @@
   }
   .card.flash { box-shadow: 0 0 0 3px var(--sky), var(--shadow); }
 
-  /* all 구름 배너 (IMG_6643 컨셉) */
+  /* 구름 배너 (IMG_6643 컨셉 · 촘촘한 2~3열) */
   .cloud-banner {
     position: relative;
     width: 100%;
-    min-height: 82px;
-    padding: 20px 28px;
+    min-height: 46px;
+    padding: 9px 14px;
     border: none;
     background: transparent;
     display: flex;
@@ -670,7 +670,7 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
-  .cloud-banner:active { transform: translate(2px, 2px); }
+  .cloud-banner:active { transform: translate(1.5px, 1.5px); }
   .cloud-bg {
     position: absolute;
     inset: 0;
@@ -681,13 +681,17 @@
   .cloud-title {
     position: relative;
     z-index: 1;
-    font-size: 17.5px;
+    font-size: 12.5px;
     font-weight: 900;
     color: #3D3326;
     letter-spacing: -0.4px;
-    line-height: 1.3;
+    line-height: 1.2;
     text-align: center;
     word-break: keep-all;
+  }
+  @media (min-width: 640px) {
+    .cloud-banner { min-height: 50px; padding: 10px 18px; }
+    .cloud-title { font-size: 13.5px; }
   }
 
   /* 레시피 상세 모달 */
@@ -746,7 +750,7 @@
   <div class="sky-banner" style="margin-top:12px;">
     <div class="sky-left">
       <h2 class="sky-title">Today's Kitchen</h2>
-      <p class="sky-sub">양념장부터 톡톡 체크 · 카드를 꾸욱 눌러 순서 변경</p>
+      <p class="sky-sub">배너를 눌러 레시피 보기 · 꾸욱 눌러 순서 변경</p>
     </div>
     <svg class="sky-flower" width="52" height="52" viewBox="0 0 60 60" aria-hidden="true">
       <g transform="translate(30,30)">
@@ -1042,8 +1046,8 @@ function renderCloudBannerHtml(r, idx) {
   return `
     <button type="button" class="cloud-banner" data-open-detail="${esc(r.id)}" data-id="${esc(r.id)}">
       <svg class="cloud-bg" viewBox="0 0 364 94" preserveAspectRatio="none" aria-hidden="true">
-        <path d="${path}" transform="translate(4,4)" fill="#6B604C"/>
-        <path d="${path}" fill="#F8D8DC" stroke="#5D533E" stroke-width="2" stroke-linejoin="round"/>
+        <path d="${path}" transform="translate(2.5,2.5)" fill="#6B604C"/>
+        <path d="${path}" fill="#F8D8DC" stroke="#5D533E" stroke-width="2.4" stroke-linejoin="round"/>
       </svg>
       <span class="cloud-title">${esc(r.t)}</span>
     </button>`;
@@ -1072,11 +1076,7 @@ function render() {
     return;
   }
 
-  if (allBannerMode) {
-    listEl.innerHTML = filtered.map((r, i) => renderCloudBannerHtml(r, i)).join('');
-  } else {
-    listEl.innerHTML = filtered.map(renderCardHtml).join('');
-  }
+  listEl.innerHTML = filtered.map((r, i) => renderCloudBannerHtml(r, i)).join('');
   if (detailRecipeId) renderDetailModal();
 }
 
@@ -1102,18 +1102,7 @@ document.getElementById('idx-list').addEventListener('click', e => {
   if (!btn) return;
   const targetId = btn.dataset.jumpId;
   listModalBg.classList.remove('open');
-  allBannerMode = false;
-  currentFilter = 'all';
-  searchText = '';
-  document.getElementById('search').value = '';
-  document.querySelectorAll('.shape-btn').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
-  render();
-  const card = listEl.querySelector(`.card[data-id="${CSS.escape(targetId)}"]`);
-  if (card) {
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    card.classList.add('flash');
-    setTimeout(() => card.classList.remove('flash'), 1200);
-  }
+  openDetailModal(targetId);
 });
 
 document.getElementById('tabs').addEventListener('click', e => {
@@ -1339,35 +1328,17 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function repositionUnderPointer(clientY, clientX, force) {
     if (!dragCard) return;
-    if (!force && Math.abs(clientY - lastRepositionY) < 6) return;
+    if (!force && Math.abs(clientY - lastRepositionY) < 5) return;
     lastRepositionY = clientY;
 
-    if (window.innerWidth < 640) {
-      const prev = dragCard.previousElementSibling;
-      if (prev && prev.matches(ITEM_SEL)) {
-        const pr = prev.getBoundingClientRect();
-        if (clientY <= pr.bottom - 10) {
-          listEl.insertBefore(dragCard, prev);
-          return;
-        }
-      }
-      const next = dragCard.nextElementSibling;
-      if (next && next.matches(ITEM_SEL)) {
-        const nr = next.getBoundingClientRect();
-        if (clientY >= nr.top + 10) {
-          listEl.insertBefore(dragCard, next.nextSibling);
-        }
-      }
-      return;
-    }
     const cards = Array.from(listEl.querySelectorAll(ITEM_SEL));
     for (const c of cards) {
       if (c === dragCard) continue;
       const r = c.getBoundingClientRect();
-      const inX = clientX === undefined || (clientX >= r.left - 12 && clientX <= r.right + 12);
+      const inX = clientX === undefined || (clientX >= r.left - 8 && clientX <= r.right + 8);
       if (!inX) continue;
       const midY = r.top + r.height / 2;
-      if (clientY >= r.top && clientY <= r.bottom) {
+      if (clientY >= r.top - 4 && clientY <= r.bottom + 4) {
         if (clientY < midY) {
           if (dragCard !== c.previousElementSibling) listEl.insertBefore(dragCard, c);
         } else {
