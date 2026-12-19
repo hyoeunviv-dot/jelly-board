@@ -737,7 +737,7 @@
 
     <div class="shape-strip" id="tabs" style="margin:6px 0 4px;">
       <button type="button" class="shape-btn s-pill" data-filter="all">list</button>
-      <button type="button" class="shape-btn s-arch active" data-filter="fav">♥ 즐겨찾기</button>
+      <button type="button" class="shape-btn s-arch" data-filter="fav">♥ 즐겨찾기</button>
       <button type="button" class="shape-btn s-circle" data-filter="main">main</button>
       <button type="button" class="shape-btn s-pill" data-filter="pasta">pasta</button>
       <button type="button" class="shape-btn s-cloud" data-filter="soup">soup</button>
@@ -772,7 +772,7 @@
 
   <div class="search-row">
     <input type="search" class="search-input" id="search" placeholder="요리 이름으로 검색...">
-    <button type="button" class="btn-all" id="btn-all">all</button>
+    <button type="button" class="btn-all active" id="btn-all">all</button>
   </div>
 
   <div class="grid" id="list"></div>
@@ -878,9 +878,9 @@ const CATS = ['main', 'pasta', 'soup', 'side', 'salad', 'dessert'];
 
 const DEFAULTS = window.DEFAULT_RECIPES || [];
 
-let currentFilter = 'fav';
+let currentFilter = 'all';
 let searchText = '';
-let allBannerMode = false;
+let allBannerMode = true;
 let detailRecipeId = null;
 
 function normCat(c) { return CATS.includes(c) ? c : 'side'; }
