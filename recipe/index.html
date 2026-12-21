@@ -317,14 +317,39 @@
     opacity: 0.96;
     will-change: transform;
     margin: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .drag-ghost-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #F8D8DC;
+    border: 2.2px solid #5D533E;
+    box-shadow: 2.5px 2.5px 0 #6B604C;
+    color: #4A3D31;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-align: center;
+    word-break: keep-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .card.drag-ghost {
-    box-shadow: 0 16px 36px rgba(236, 106, 132, 0.34);
+    box-shadow: 0 12px 28px rgba(236, 106, 132, 0.3);
   }
   body.is-dragging .card,
   body.is-dragging .cloud-banner {
     transition: none !important;
     touch-action: none !important;
+  }
+  body.is-dragging .cloud-banner:active {
+    transform: none !important;
   }
   body.is-dragging {
     overscroll-behavior: none;
@@ -657,7 +682,7 @@
     justify-content: center;
     cursor: pointer;
     font-family: inherit;
-    contain: layout style;
+    contain: layout style paint;
     touch-action: pan-y;
     -webkit-tap-highlight-color: transparent;
     -webkit-user-select: none;
@@ -1289,7 +1314,10 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
   let moveRaf = null;
   let pendingX = 0, pendingY = 0;
   let lastClientY = 0;
+  let lastRepositionX = -1e9;
   let lastRepositionY = -1e9;
+  let lastSwapTime = 0;
+  let cachedRects = [];
   let touchActive = false;
   let mouseActive = false;
 
@@ -1305,11 +1333,23 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = null; }
   }
 
+  function refreshCachedRects() {
+    const items = listEl.querySelectorAll(ITEM_SEL);
+    const out = [];
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (el === dragCard) continue;
+      const r = el.getBoundingClientRect();
+      out.push({ el, left: r.left, right: r.right, top: r.top, bottom: r.bottom, midX: r.left + r.width / 2, midY: r.top + r.height / 2 });
+    }
+    cachedRects = out;
+  }
+
   function setGhostPos(cx, cy) {
     if (!ghostEl) return;
     const x = cx - offsetX;
     const y = cy - offsetY;
-    ghostEl.style.transform = `translate3d(${x}px, ${y}px, 0) scale(1.03)`;
+    ghostEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
 
   function runAutoScroll() {
@@ -1321,6 +1361,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     else if (lastClientY > botZone) dy = Math.min(7, Math.max(2, (lastClientY - botZone) * 0.1));
     if (dy !== 0) {
       window.scrollBy(0, dy);
+      refreshCachedRects();
       repositionUnderPointer(lastClientY, pendingX, true);
     }
     autoScrollRaf = requestAnimationFrame(runAutoScroll);
@@ -1328,25 +1369,32 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
 
   function repositionUnderPointer(clientY, clientX, force) {
     if (!dragCard) return;
-    if (!force && Math.abs(clientY - lastRepositionY) < 5) return;
+    if (!force && Math.hypot(clientX - lastRepositionX, clientY - lastRepositionY) < 8) return;
+    const now = performance.now();
+    if (!force && now - lastSwapTime < 70) return;
+    lastRepositionX = clientX;
     lastRepositionY = clientY;
 
-    const cards = Array.from(listEl.querySelectorAll(ITEM_SEL));
-    for (const c of cards) {
-      if (c === dragCard) continue;
-      const r = c.getBoundingClientRect();
-      const inX = clientX === undefined || (clientX >= r.left - 8 && clientX <= r.right + 8);
-      if (!inX) continue;
-      const midY = r.top + r.height / 2;
-      if (clientY >= r.top - 4 && clientY <= r.bottom + 4) {
-        if (clientY < midY) {
-          if (dragCard !== c.previousElementSibling) listEl.insertBefore(dragCard, c);
-        } else {
-          if (dragCard !== c.nextElementSibling) listEl.insertBefore(dragCard, c.nextSibling);
-        }
+    let hit = null;
+    for (let i = 0; i < cachedRects.length; i++) {
+      const r = cachedRects[i];
+      if (clientY >= r.top - 4 && clientY <= r.bottom + 4 && clientX >= r.left - 4 && clientX <= r.right + 4) {
+        hit = r;
         break;
       }
     }
+    if (!hit) return;
+
+    const c = hit.el;
+    const isRowGrid = c.classList.contains('cloud-banner');
+    const before = isRowGrid ? (clientX < hit.midX) : (clientY < hit.midY);
+    const targetRef = before ? c : c.nextElementSibling;
+    if (targetRef === dragCard || (!before && c.nextElementSibling === dragCard)) return;
+    if (before && dragCard === c.previousElementSibling) return;
+
+    listEl.insertBefore(dragCard, targetRef);
+    lastSwapTime = now;
+    refreshCachedRects();
   }
 
   function onListTouchMove(e) {
@@ -1386,13 +1434,23 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     const rect = card.getBoundingClientRect();
     offsetX = cx - rect.left;
 
-    ghostEl = card.cloneNode(true);
-    ghostEl.querySelectorAll('.sauce-box, .ing-box, .sec-box, .memo-box, .card-foot').forEach(el => el.remove());
-    ghostEl.classList.add('drag-ghost');
-    ghostEl.style.width = rect.width + 'px';
-    document.body.appendChild(ghostEl);
-    const ghostH = ghostEl.getBoundingClientRect().height || 64;
-    offsetY = Math.min(Math.max(18, cy - rect.top), Math.max(24, ghostH - 12));
+    if (card.classList.contains('cloud-banner')) {
+      ghostEl = document.createElement('div');
+      ghostEl.className = 'drag-ghost drag-ghost-pill';
+      const titleEl = card.querySelector('.cloud-title');
+      ghostEl.textContent = titleEl ? titleEl.textContent : '';
+      ghostEl.style.width = rect.width + 'px';
+      document.body.appendChild(ghostEl);
+      offsetY = Math.min(Math.max(18, cy - rect.top), 32);
+    } else {
+      ghostEl = card.cloneNode(true);
+      ghostEl.querySelectorAll('.sauce-box, .ing-box, .sec-box, .memo-box, .card-foot').forEach(el => el.remove());
+      ghostEl.classList.add('drag-ghost');
+      ghostEl.style.width = rect.width + 'px';
+      document.body.appendChild(ghostEl);
+      const ghostH = ghostEl.getBoundingClientRect().height || 64;
+      offsetY = Math.min(Math.max(18, cy - rect.top), Math.max(24, ghostH - 12));
+    }
     setGhostPos(cx, cy);
 
     card.classList.add('drag-source');
@@ -1402,7 +1460,10 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     lastClientY = cy;
     pendingX = cx;
     pendingY = cy;
+    lastRepositionX = -1e9;
     lastRepositionY = -1e9;
+    lastSwapTime = 0;
+    refreshCachedRects();
     autoScrollRaf = requestAnimationFrame(runAutoScroll);
   }
 
@@ -1421,6 +1482,7 @@ topFab.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smoo
     stopMoveRaf();
     document.body.classList.remove('is-dragging');
     if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+    cachedRects = [];
     if (!dragCard) return;
     dragCard.classList.remove('drag-source');
     dragCard.style.touchAction = '';
