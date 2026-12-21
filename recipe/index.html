@@ -661,6 +661,34 @@
     border-color: var(--pink-frame);
     background: #FFF4F7;
   }
+  .sec-drag-handle {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-right: 4px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(93, 152, 197, 0.14);
+    color: #3D6C94;
+    font-size: 13px;
+    line-height: 1;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    vertical-align: middle;
+  }
+  .sec-drag-handle:active { cursor: grabbing; }
+  .scallop-wrap.dragging-sec {
+    opacity: 0.48;
+    transform: scale(0.99);
+  }
+  .sec-blocks {
+    display: flex;
+    flex-direction: column;
+  }
   .group-row-head input {
     flex: 1;
     padding: 7px 10px !important;
@@ -1073,16 +1101,52 @@ function renderCardHtml(r) {
     return `<button type="button" class="ing-chip ${done ? 'done' : ''}" data-action="toggle-ing" data-idx="${idx}">${done ? '✓ ' : ''}${esc(ing)}</button>`;
   }).join('');
 
-  const groupsHtml = (r.groups || []).filter(g => g && ((g.items && g.items.length) || g.title)).map((g, gIdx) => {
+  const groupsArr = (r.groups || []).filter(g => g && ((g.items && g.items.length) || g.title));
+  const blockMap = {};
+
+  if (r.sauce && r.sauce.length) {
+    blockMap['sauce'] = `
+        <div class="scallop-wrap" data-sec-key="sauce">
+          <div class="sauce-box">
+            <div class="sec-head">
+              <span class="sec-label"><button type="button" class="sec-drag-handle" aria-label="순서 이동">⋮⋮</button>🥄 양념장 재료</span>
+              <button type="button" class="btn-reset-chk" data-action="reset-chk">초기화</button>
+            </div>
+            <div class="ing-list">${sauceHtml}</div>
+          </div>
+          <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#F8CAD6"/>
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+  }
+
+  if (r.ings && r.ings.length) {
+    blockMap['ings'] = `
+        <div class="scallop-wrap" data-sec-key="ings">
+          <div class="ing-box">
+            <div class="sec-head">
+              <span class="sec-label"><button type="button" class="sec-drag-handle" aria-label="순서 이동">⋮⋮</button>🥬 재료</span>
+            </div>
+            <div class="ing-list">${ingsHtml}</div>
+          </div>
+          <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#FDF6E9"/>
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+  }
+
+  groupsArr.forEach((g, gIdx) => {
     const chips = (g.items || []).map((item, idx) => {
       const done = !!(chk.groups && chk.groups[gIdx] && chk.groups[gIdx][idx]);
       return `<button type="button" class="ing-chip ${done ? 'done' : ''}" data-action="toggle-group" data-gidx="${gIdx}" data-idx="${idx}">${done ? '✓ ' : ''}${esc(item)}</button>`;
     }).join('');
-    return `
-        <div class="scallop-wrap">
+    blockMap['group:' + gIdx] = `
+        <div class="scallop-wrap" data-sec-key="group:${gIdx}">
           <div class="ing-box">
             <div class="sec-head">
-              <span class="sec-label">🥣 ${esc(g.title || '추가 재료')}</span>
+              <span class="sec-label"><button type="button" class="sec-drag-handle" aria-label="순서 이동">⋮⋮</button>🥣 ${esc(g.title || '추가 재료')}</span>
             </div>
             <div class="ing-list">${chips}</div>
           </div>
@@ -1091,7 +1155,14 @@ function renderCardHtml(r) {
             <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
           </svg>
         </div>`;
-  }).join('');
+  });
+
+  const availKeys = Object.keys(blockMap);
+  const savedOrder = Array.isArray(r.secOrder) ? r.secOrder.filter(k => blockMap[k]) : [];
+  availKeys.forEach(k => { if (!savedOrder.includes(k)) savedOrder.push(k); });
+  const secBlocksHtml = savedOrder.length
+    ? `<div class="sec-blocks">${savedOrder.map(k => blockMap[k]).join('')}</div>`
+    : '';
 
   const stepsHtml = (r.steps || []).map((st, idx) => {
     const done = !!(chk.steps && chk.steps[idx]);
@@ -1121,36 +1192,7 @@ function renderCardHtml(r) {
         </div>
       </div>
 
-      ${(r.sauce && r.sauce.length) ? `
-        <div class="scallop-wrap">
-          <div class="sauce-box">
-            <div class="sec-head">
-              <span class="sec-label">🥄 양념장 재료</span>
-              <button type="button" class="btn-reset-chk" data-action="reset-chk">초기화</button>
-            </div>
-            <div class="ing-list">${sauceHtml}</div>
-          </div>
-          <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#F8CAD6"/>
-            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>` : ''}
-
-      ${(r.ings && r.ings.length) ? `
-        <div class="scallop-wrap">
-          <div class="ing-box">
-            <div class="sec-head">
-              <span class="sec-label">🥬 재료</span>
-            </div>
-            <div class="ing-list">${ingsHtml}</div>
-          </div>
-          <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#FDF6E9"/>
-            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </div>` : ''}
-
-      ${groupsHtml}
+      ${secBlocksHtml}
 
       ${(r.steps && r.steps.length) ? `
         <div class="sec-box">
@@ -1308,6 +1350,91 @@ function closeDetailModal() {
 
 document.getElementById('btn-detail-close').addEventListener('click', closeDetailModal);
 detailModalBg.addEventListener('click', e => { if (e.target === detailModalBg) closeDetailModal(); });
+
+(() => {
+  let sDragEl = null;
+  let sWrap = null;
+  let sActive = false;
+
+  function moveSec(clientY) {
+    if (!sDragEl || !sWrap) return;
+    const items = sWrap.querySelectorAll('.scallop-wrap[data-sec-key]');
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (el === sDragEl) continue;
+      const r = el.getBoundingClientRect();
+      if (clientY >= r.top - 6 && clientY <= r.bottom + 6) {
+        const midY = r.top + r.height / 2;
+        if (clientY < midY) {
+          if (sDragEl !== el.previousElementSibling) sWrap.insertBefore(sDragEl, el);
+        } else {
+          if (sDragEl !== el.nextElementSibling) sWrap.insertBefore(sDragEl, el.nextElementSibling);
+        }
+        break;
+      }
+    }
+  }
+
+  function endSecDrag() {
+    if (!sDragEl || !sWrap) return;
+    sDragEl.classList.remove('dragging-sec');
+    const newOrder = Array.from(sWrap.querySelectorAll('.scallop-wrap[data-sec-key]')).map(el => el.dataset.secKey);
+    if (detailRecipeId) {
+      const rec = loadAll().find(x => x.id === detailRecipeId);
+      if (rec) {
+        rec.secOrder = newOrder;
+        saveRecipeObj(rec);
+      }
+    }
+    sDragEl = null;
+    sWrap = null;
+    sActive = false;
+  }
+
+  detailCardWrap.addEventListener('touchstart', e => {
+    const h = e.target.closest('.sec-drag-handle');
+    if (!h) return;
+    const sec = h.closest('.scallop-wrap[data-sec-key]');
+    const wrap = h.closest('.sec-blocks');
+    if (!sec || !wrap) return;
+    sDragEl = sec;
+    sWrap = wrap;
+    sActive = true;
+    sec.classList.add('dragging-sec');
+  }, { passive: true });
+
+  detailCardWrap.addEventListener('touchmove', e => {
+    if (!sActive || !sDragEl) return;
+    if (e.cancelable) e.preventDefault();
+    const t = e.touches[0];
+    if (t) moveSec(t.clientY);
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { if (sActive) endSecDrag(); });
+  window.addEventListener('touchcancel', () => { if (sActive) endSecDrag(); });
+
+  detailCardWrap.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const h = e.target.closest('.sec-drag-handle');
+    if (!h) return;
+    const sec = h.closest('.scallop-wrap[data-sec-key]');
+    const wrap = h.closest('.sec-blocks');
+    if (!sec || !wrap) return;
+    e.preventDefault();
+    sDragEl = sec;
+    sWrap = wrap;
+    sActive = true;
+    sec.classList.add('dragging-sec');
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!sActive || !sDragEl) return;
+    e.preventDefault();
+    moveSec(e.clientY);
+  });
+
+  window.addEventListener('mouseup', () => { if (sActive) endSecDrag(); });
+})();
 
 function handleCardChange(e) {
   const sel = e.target.closest('[data-action="cat-change"]');
@@ -1529,6 +1656,7 @@ document.getElementById('btn-save').addEventListener('click', () => {
     sauce: sauceRaw ? sauceRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
     ings: ingsRaw ? ingsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
     groups,
+    secOrder: old && Array.isArray(old.secOrder) ? old.secOrder : undefined,
     steps: stepsRaw ? stepsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
     memo: document.getElementById('f-memo').value.trim(),
     fav: old ? !!old.fav : false
