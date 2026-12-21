@@ -621,6 +621,64 @@
   }
   .modal-bg.open { display: flex; }
   #modal-bg { z-index: 70; }
+  .group-editor { display: flex; flex-direction: column; gap: 8px; }
+  .group-row {
+    background: var(--cream);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .group-row-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .group-row-head input {
+    flex: 1;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    font-weight: 800;
+    background: #fff !important;
+  }
+  .btn-group-del {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1.5px solid #F2BCC6;
+    background: #FFF1F4;
+    color: #C23A57;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .group-row textarea {
+    min-height: 52px !important;
+    padding: 7px 10px !important;
+    font-size: 13px !important;
+    background: #fff !important;
+  }
+  .group-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .group-preset-btn {
+    border: 1.5px dashed var(--sky);
+    background: #F4FAFF;
+    color: #2F6896;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .group-preset-btn:active { transform: scale(0.96); }
   .modal {
     width: 100%;
     max-width: 560px;
@@ -867,6 +925,18 @@
       <textarea id="f-ings" placeholder="예: 두부 1모, 양파 1/2개, 대파, 깨"></textarea>
     </div>
     <div class="field">
+      <label>추가 재료 묶음 (반죽 · 육수 · 양념 등 자유롭게)</label>
+      <div id="f-groups" class="group-editor"></div>
+      <div class="group-presets">
+        <button type="button" class="group-preset-btn" data-add-group="반죽">+ 반죽</button>
+        <button type="button" class="group-preset-btn" data-add-group="육수">+ 육수</button>
+        <button type="button" class="group-preset-btn" data-add-group="양념">+ 양념</button>
+        <button type="button" class="group-preset-btn" data-add-group="소스">+ 소스</button>
+        <button type="button" class="group-preset-btn" data-add-group="고명">+ 고명</button>
+        <button type="button" class="group-preset-btn" data-add-group="">+ 직접 입력</button>
+      </div>
+    </div>
+    <div class="field">
       <label>만드는 순서 (한 줄에 한 단계씩)</label>
       <textarea id="f-steps" placeholder="예:
 두부 굽다가 기름 투하
@@ -978,6 +1048,26 @@ function renderCardHtml(r) {
     return `<button type="button" class="ing-chip ${done ? 'done' : ''}" data-action="toggle-ing" data-idx="${idx}">${done ? '✓ ' : ''}${esc(ing)}</button>`;
   }).join('');
 
+  const groupsHtml = (r.groups || []).filter(g => g && ((g.items && g.items.length) || g.title)).map((g, gIdx) => {
+    const chips = (g.items || []).map((item, idx) => {
+      const done = !!(chk.groups && chk.groups[gIdx] && chk.groups[gIdx][idx]);
+      return `<button type="button" class="ing-chip ${done ? 'done' : ''}" data-action="toggle-group" data-gidx="${gIdx}" data-idx="${idx}">${done ? '✓ ' : ''}${esc(item)}</button>`;
+    }).join('');
+    return `
+        <div class="scallop-wrap">
+          <div class="ing-box">
+            <div class="sec-head">
+              <span class="sec-label">🥣 ${esc(g.title || '추가 재료')}</span>
+            </div>
+            <div class="ing-list">${chips}</div>
+          </div>
+          <svg class="scallop-bottom" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0 L298.5 -2 L1.5 -2 Z" fill="#FDF6E9"/>
+            <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>`;
+  }).join('');
+
   const stepsHtml = (r.steps || []).map((st, idx) => {
     const done = !!(chk.steps && chk.steps[idx]);
     return `
@@ -1034,6 +1124,8 @@ function renderCardHtml(r) {
             <path d="M1.5 0 Q25 19 50 0 Q75 19 100 0 Q125 19 150 0 Q175 19 200 0 Q225 19 250 0 Q275 19 298.5 0" fill="none" stroke="#5D98C5" stroke-width="3" stroke-linecap="round"/>
           </svg>
         </div>` : ''}
+
+      ${groupsHtml}
 
       ${(r.steps && r.steps.length) ? `
         <div class="sec-box">
@@ -1234,13 +1326,21 @@ function handleCardClick(e) {
     if (!chk.ings) chk.ings = {};
     chk.ings[idx] = !chk.ings[idx]; saveChecks(id, chk);
     if (detailRecipeId) renderDetailModal(); else render();
+  } else if (action === 'toggle-group') {
+    const chk = loadChecks(id);
+    const gIdx = actEl.dataset.gidx;
+    const idx = actEl.dataset.idx;
+    if (!chk.groups) chk.groups = {};
+    if (!chk.groups[gIdx]) chk.groups[gIdx] = {};
+    chk.groups[gIdx][idx] = !chk.groups[gIdx][idx]; saveChecks(id, chk);
+    if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'toggle-step') {
     const chk = loadChecks(id); const idx = actEl.dataset.idx;
     if (!chk.steps) chk.steps = {};
     chk.steps[idx] = !chk.steps[idx]; saveChecks(id, chk);
     if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'reset-chk') {
-    saveChecks(id, { sauce: {}, ings: {}, steps: {} });
+    saveChecks(id, { sauce: {}, ings: {}, steps: {}, groups: {} });
     if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'edit' || action === 'edit-memo') {
     openModal(r, action === 'edit-memo');
@@ -1253,6 +1353,32 @@ detailCardWrap.addEventListener('change', handleCardChange);
 detailCardWrap.addEventListener('click', handleCardClick);
 
 const modalBg = document.getElementById('modal-bg');
+const fGroupsEl = document.getElementById('f-groups');
+
+function addGroupRow(title, itemsText, focusTitle) {
+  const row = document.createElement('div');
+  row.className = 'group-row';
+  row.innerHTML = `
+    <div class="group-row-head">
+      <input type="text" class="g-title" placeholder="묶음 이름 (예: 반죽, 육수, 양념)" value="${esc(title || '')}">
+      <button type="button" class="btn-group-del" aria-label="묶음 삭제">✕</button>
+    </div>
+    <textarea class="g-items" placeholder="재료 입력 (쉼표 또는 줄바꿈으로 구분)">${esc(itemsText || '')}</textarea>
+  `;
+  row.querySelector('.btn-group-del').addEventListener('click', () => row.remove());
+  fGroupsEl.appendChild(row);
+  if (focusTitle) {
+    const inp = title ? row.querySelector('.g-items') : row.querySelector('.g-title');
+    if (inp) setTimeout(() => inp.focus(), 40);
+  }
+}
+
+document.querySelectorAll('[data-add-group]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    addGroupRow(btn.dataset.addGroup || '', '', true);
+  });
+});
+
 function openModal(recipe, focusMemo) {
   document.getElementById('modal-title').textContent = recipe ? '레시피 수정' : '새 레시피 추가';
   document.getElementById('edit-id').value = recipe ? recipe.id : '';
@@ -1262,6 +1388,10 @@ function openModal(recipe, focusMemo) {
   document.getElementById('f-time').value = recipe ? (recipe.time || '') : '';
   document.getElementById('f-sauce').value = recipe ? (recipe.sauce || []).join(', ') : '';
   document.getElementById('f-ings').value = recipe ? (recipe.ings || []).join(', ') : '';
+  fGroupsEl.innerHTML = '';
+  if (recipe && Array.isArray(recipe.groups)) {
+    recipe.groups.forEach(g => addGroupRow(g.title || '', (g.items || []).join(', '), false));
+  }
   document.getElementById('f-steps').value = recipe ? (recipe.steps || []).join('\n') : '';
   document.getElementById('f-memo').value = recipe ? (recipe.memo || '') : '';
   document.getElementById('btn-del').style.display = recipe ? 'inline-block' : 'none';
@@ -1285,6 +1415,13 @@ document.getElementById('btn-save').addEventListener('click', () => {
   const sauceRaw = document.getElementById('f-sauce').value.trim();
   const ingsRaw = document.getElementById('f-ings').value.trim();
   const stepsRaw = document.getElementById('f-steps').value.trim();
+  const groups = Array.from(fGroupsEl.querySelectorAll('.group-row')).map(row => {
+    const title = row.querySelector('.g-title').value.trim();
+    const raw = row.querySelector('.g-items').value.trim();
+    const items = raw ? raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [];
+    return { title, items };
+  }).filter(g => g.title || g.items.length);
+
   const nextTitle = t;
   const nextCat = document.getElementById('f-cat').value;
   saveRecipeObj({
@@ -1294,6 +1431,7 @@ document.getElementById('btn-save').addEventListener('click', () => {
     time: document.getElementById('f-time').value.trim(),
     sauce: sauceRaw ? sauceRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
     ings: ingsRaw ? ingsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
+    groups,
     steps: stepsRaw ? stepsRaw.split('\n').map(s => s.trim()).filter(Boolean) : [],
     memo: document.getElementById('f-memo').value.trim(),
     fav: old ? !!old.fav : false
