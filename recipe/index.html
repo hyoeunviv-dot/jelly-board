@@ -636,6 +636,31 @@
     gap: 6px;
     align-items: center;
   }
+  .group-handle {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--sub);
+    font-size: 16px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .group-handle:active { cursor: grabbing; }
+  .group-row.dragging-group {
+    opacity: 0.45;
+    border-style: dashed;
+    border-color: var(--pink-frame);
+    background: #FFF4F7;
+  }
   .group-row-head input {
     flex: 1;
     padding: 7px 10px !important;
@@ -1360,6 +1385,7 @@ function addGroupRow(title, itemsText, focusTitle) {
   row.className = 'group-row';
   row.innerHTML = `
     <div class="group-row-head">
+      <button type="button" class="group-handle" aria-label="순서 이동">⋮⋮</button>
       <input type="text" class="g-title" placeholder="묶음 이름 (예: 반죽, 육수, 양념)" value="${esc(title || '')}">
       <button type="button" class="btn-group-del" aria-label="묶음 삭제">✕</button>
     </div>
@@ -1372,6 +1398,77 @@ function addGroupRow(title, itemsText, focusTitle) {
     if (inp) setTimeout(() => inp.focus(), 40);
   }
 }
+
+(() => {
+  let gDragRow = null;
+  let gActive = false;
+
+  function moveRow(clientY) {
+    if (!gDragRow) return;
+    const rows = fGroupsEl.querySelectorAll('.group-row');
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (r === gDragRow) continue;
+      const rect = r.getBoundingClientRect();
+      if (clientY >= rect.top - 4 && clientY <= rect.bottom + 4) {
+        const midY = rect.top + rect.height / 2;
+        if (clientY < midY) {
+          if (gDragRow !== r.previousElementSibling) fGroupsEl.insertBefore(gDragRow, r);
+        } else {
+          if (gDragRow !== r.nextElementSibling) fGroupsEl.insertBefore(gDragRow, r.nextElementSibling);
+        }
+        break;
+      }
+    }
+  }
+
+  function endGroupDrag() {
+    if (!gDragRow) return;
+    gDragRow.classList.remove('dragging-group');
+    gDragRow = null;
+    gActive = false;
+  }
+
+  fGroupsEl.addEventListener('touchstart', e => {
+    const h = e.target.closest('.group-handle');
+    if (!h) return;
+    const row = h.closest('.group-row');
+    if (!row) return;
+    gDragRow = row;
+    gActive = true;
+    row.classList.add('dragging-group');
+  }, { passive: true });
+
+  fGroupsEl.addEventListener('touchmove', e => {
+    if (!gActive || !gDragRow) return;
+    if (e.cancelable) e.preventDefault();
+    const t = e.touches[0];
+    if (t) moveRow(t.clientY);
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { if (gActive) endGroupDrag(); });
+  window.addEventListener('touchcancel', () => { if (gActive) endGroupDrag(); });
+
+  fGroupsEl.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const h = e.target.closest('.group-handle');
+    if (!h) return;
+    const row = h.closest('.group-row');
+    if (!row) return;
+    e.preventDefault();
+    gDragRow = row;
+    gActive = true;
+    row.classList.add('dragging-group');
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!gActive || !gDragRow) return;
+    e.preventDefault();
+    moveRow(e.clientY);
+  });
+
+  window.addEventListener('mouseup', () => { if (gActive) endGroupDrag(); });
+})();
 
 document.querySelectorAll('[data-add-group]').forEach(btn => {
   btn.addEventListener('click', () => {
