@@ -620,6 +620,7 @@
     z-index: 50;
   }
   .modal-bg.open { display: flex; }
+  #modal-bg { z-index: 70; }
   .modal {
     width: 100%;
     max-width: 560px;
@@ -1217,21 +1218,30 @@ function handleCardClick(e) {
   const r = loadAll().find(x => x.id === id);
   if (!r) return;
 
-  if (action === 'fav') { r.fav = !r.fav; saveRecipeObj(r); render(); }
+  if (action === 'fav') {
+    r.fav = !r.fav; saveRecipeObj(r);
+    if (currentFilter === 'fav') render();
+    else if (detailRecipeId) renderDetailModal();
+    else render();
+  }
   else if (action === 'toggle-sauce') {
     const chk = loadChecks(id); const idx = actEl.dataset.idx;
     if (!chk.sauce) chk.sauce = {};
-    chk.sauce[idx] = !chk.sauce[idx]; saveChecks(id, chk); render();
+    chk.sauce[idx] = !chk.sauce[idx]; saveChecks(id, chk);
+    if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'toggle-ing') {
     const chk = loadChecks(id); const idx = actEl.dataset.idx;
     if (!chk.ings) chk.ings = {};
-    chk.ings[idx] = !chk.ings[idx]; saveChecks(id, chk); render();
+    chk.ings[idx] = !chk.ings[idx]; saveChecks(id, chk);
+    if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'toggle-step') {
     const chk = loadChecks(id); const idx = actEl.dataset.idx;
     if (!chk.steps) chk.steps = {};
-    chk.steps[idx] = !chk.steps[idx]; saveChecks(id, chk); render();
+    chk.steps[idx] = !chk.steps[idx]; saveChecks(id, chk);
+    if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'reset-chk') {
-    saveChecks(id, { sauce: {}, ings: {}, steps: {} }); render();
+    saveChecks(id, { sauce: {}, ings: {}, steps: {} });
+    if (detailRecipeId) renderDetailModal(); else render();
   } else if (action === 'edit' || action === 'edit-memo') {
     openModal(r, action === 'edit-memo');
   }
@@ -1275,10 +1285,12 @@ document.getElementById('btn-save').addEventListener('click', () => {
   const sauceRaw = document.getElementById('f-sauce').value.trim();
   const ingsRaw = document.getElementById('f-ings').value.trim();
   const stepsRaw = document.getElementById('f-steps').value.trim();
+  const nextTitle = t;
+  const nextCat = document.getElementById('f-cat').value;
   saveRecipeObj({
-    id, t,
+    id, t: nextTitle,
     desc: document.getElementById('f-desc').value.trim(),
-    cat: document.getElementById('f-cat').value,
+    cat: nextCat,
     time: document.getElementById('f-time').value.trim(),
     sauce: sauceRaw ? sauceRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
     ings: ingsRaw ? ingsRaw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean) : [],
@@ -1287,7 +1299,11 @@ document.getElementById('btn-save').addEventListener('click', () => {
     fav: old ? !!old.fav : false
   });
   modalBg.classList.remove('open');
-  render();
+  if (detailRecipeId === id && old && old.t === nextTitle && normCat(old.cat) === normCat(nextCat)) {
+    renderDetailModal();
+  } else {
+    render();
+  }
 });
 
 document.getElementById('btn-del').addEventListener('click', () => {
