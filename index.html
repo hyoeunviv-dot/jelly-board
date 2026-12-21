@@ -472,6 +472,7 @@
 
   var DATA = null, PLAN = null, CURRENT = null, roomIdx = null, poseIdx = null;
   var dayOffset = 0, MAX_AHEAD = 7;
+  var SAVED_DAY_KEY = 'jelly_saved_day';
 
   var ROOMS = [
     {name:'성경방',     bg:1,  jl:60, jb:20.5},
@@ -608,12 +609,32 @@
     return (PLAN && PLAN.chapters) ? PLAN.chapters.length : 1189;
   }
 
+  function loadSavedDayOffset(){
+    var todayNum = dayNumber();
+    var saved = null;
+    try {
+      var raw = localStorage.getItem(SAVED_DAY_KEY);
+      if (raw !== null && raw !== '') {
+        var v = parseInt(raw, 10);
+        if (!isNaN(v) && v >= 0) saved = v;
+      }
+    } catch (err) {}
+    if (saved === null) {
+      saved = todayNum;
+      try { localStorage.setItem(SAVED_DAY_KEY, String(saved)); } catch (err) {}
+    }
+    var maxD = Math.min(todayNum + MAX_AHEAD, lastDay());
+    if (saved > maxD) saved = maxD;
+    return saved - todayNum;
+  }
+
   function goDay(off){
     if (dayNumber() + off < 0) off = -dayNumber();
     if (off > MAX_AHEAD) off = MAX_AHEAD;
     if (dayNumber() + off > lastDay()) off = lastDay() - dayNumber();
     if (off === dayOffset) return;
     dayOffset = off;
+    try { localStorage.setItem(SAVED_DAY_KEY, String(dayNumber() + dayOffset)); } catch (err) {}
     renderDate();
     renderStory(true);
   }
@@ -1005,9 +1026,9 @@
 
   function scheduleNext(){
     setTimeout(function(){
-      dayOffset = 0;
+      dayOffset = loadSavedDayOffset();
       renderDate();
-      renderStory();
+      renderStory(true);
       renderEntries();
       scheduleNext();
     }, Math.max(30000, nextChange()));
@@ -1671,6 +1692,7 @@
     .then(function(res){
       DATA = res[0];
       PLAN = res[1];
+      dayOffset = loadSavedDayOffset();
       renderDate();
       renderStory();
       renderEntries();
