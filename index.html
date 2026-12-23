@@ -312,6 +312,54 @@
   .cv.hl{background:#FBE9E5}
   .verse-credit{font-size:9.5px;color:var(--muted);text-align:center;padding-top:8px;letter-spacing:.04em}
 
+  /* 회개 메뉴 */
+  .rep-src{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:4px 0 12px;
+    font-size:11px;line-height:1.55;color:var(--muted);word-break:keep-all}
+  .rep-src b{display:block;color:var(--ink-soft);font-size:11.5px;margin-bottom:2px}
+  .rep-src a{display:inline-block;margin-top:4px;color:var(--red);font-weight:700;text-decoration:none}
+  .rep-sec{padding:14px 0 6px;border-top:1px dashed var(--red-line)}
+  .rep-sec:first-of-type{border-top:0;padding-top:6px}
+  .rep-sec-head{display:flex;align-items:center;gap:7px;margin:0 0 10px}
+  .rep-num{flex:none;font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#FFF8F1;
+    background:var(--red);border-radius:999px;padding:2px 8px;line-height:1.4}
+  .rep-sec-title{font-size:14.5px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+  .rep-text{margin:0 0 10px;font-size:13px;line-height:1.85;color:var(--ink-soft);word-break:keep-all}
+  .rep-quote{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#FFFDF9;
+    border:1px dashed var(--red-line);font-size:13px;font-weight:700;line-height:1.75;
+    color:var(--ink);white-space:pre-line;word-break:keep-all}
+  .rep-list-wrap{margin:0 0 10px}
+  .rep-subh{font-size:11px;font-weight:700;color:var(--red-deep);letter-spacing:.03em;margin:0 0 5px}
+  .rep-list{margin:0;padding-left:17px;font-size:12.8px;line-height:1.82;color:var(--ink-soft);word-break:keep-all}
+  .rep-list li{margin:0 0 4px}
+  .rep-terms{display:grid;gap:7px;margin:0 0 10px}
+  .rep-term{background:var(--paper-2);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
+  .rep-term b{display:block;font-size:12px;color:var(--red-deep);margin-bottom:3px}
+  .rep-term p{margin:0;font-size:12.4px;line-height:1.75;color:var(--ink-soft);word-break:keep-all}
+  .rep-prayer{position:relative;margin:4px 0 12px;padding:12px 13px;border-radius:14px;overflow:hidden;
+    background:var(--red);color:#FFF8F1;box-shadow:0 5px 12px rgba(150,40,32,.14)}
+  .rep-prayer:before{content:'';position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(255,246,238,.20) 1px, transparent 1.1px);
+    background-size:12px 12px;opacity:.55}
+  .rep-prayer span{position:relative;display:block;font-size:9px;font-weight:700;letter-spacing:.2em;
+    color:#FFE9E3;margin-bottom:5px}
+  .rep-prayer p{position:relative;margin:0;font-size:13px;line-height:1.82;color:#FFF8F1;word-break:keep-all}
+  /* 성경구절 강조 카드 */
+  .rep-verse{margin:8px 0 12px;padding:12px 13px 11px 13px;border-radius:14px;cursor:pointer;
+    background:linear-gradient(135deg,#FFF2EF 0%,#FFFBF4 100%);
+    border:1.5px solid var(--red-soft);border-left:5px solid var(--red);
+    box-shadow:0 5px 14px rgba(150,40,32,.09);-webkit-tap-highlight-color:transparent}
+  .rep-verse:active{transform:scale(.99);background:#FBE9E5}
+  .rv-head{display:flex;align-items:center;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+  .rv-badge{font-size:9.5px;font-weight:700;color:#FFF8F1;background:var(--red);
+    border-radius:999px;padding:2px 8px;letter-spacing:.04em}
+  .rv-ref{font-size:12.5px;font-weight:700;color:var(--red-deep);letter-spacing:-.1px}
+  .rv-more{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .rv-body{font-size:13.5px;font-weight:500;line-height:1.92;color:var(--ink);word-break:keep-all}
+  .rv-line{margin:0 0 3px;padding-left:20px;text-indent:-20px}
+  .rv-line:last-child{margin-bottom:0}
+  .rv-n{display:inline-block;width:20px;text-indent:0;font-size:10px;font-weight:700;color:var(--red);vertical-align:1px}
+  .rv-note{margin-top:7px;padding-top:6px;border-top:1px dashed var(--red-soft);font-size:10.8px;color:var(--muted);line-height:1.5}
+
   /* 응모 현황 */
   .entries .total{display:flex;align-items:baseline;gap:8px;justify-content:center;
                   background:var(--card);border:1.5px solid var(--red-line);border-radius:18px;
@@ -405,6 +453,7 @@
         <button class="theme-chip" data-theme="peace"><span class="em">🕊️</span>평안</button>
         <button class="theme-chip" data-theme="love"><span class="em">❤️</span>사랑</button>
         <button class="theme-chip" data-theme="hyoeun"><span class="em">🎀</span>효은</button>
+        <button class="theme-chip" data-theme="repent"><span class="em">✝️</span>회개</button>
         <button class="theme-chip" data-theme="bible"><span class="em">📖</span>성경</button>
       </div>
       <div class="verse-back" id="verse-back"></div>
@@ -1606,6 +1655,212 @@
       .then(function(d){ BIBLE[f] = d; cb(d); })
       .catch(function(){ cb(null); });
   }
+  /* 회개 메뉴 */
+  var REPENT = null, repentBusy = false;
+  function loadRepentance(done){
+    if (REPENT) return done(REPENT);
+    if (repentBusy) return;
+    repentBusy = true;
+    fetch('data/repentance.json?v=1')
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(j){ REPENT = j; repentBusy = false; done(j); })
+      .catch(function(){ repentBusy = false; done(null); });
+  }
+  function openRepentChapter(v){
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!list) return;
+    list.innerHTML = '<div class="verse-item"><p>장을 불러오는 중…</p></div>';
+    loadBibleBook(v.f, function(data){
+      var arr = data && data.chapters ? data.chapters[v.ch - 1] : null;
+      if (!arr) {
+        list.innerHTML = '<div class="verse-item"><p>이 장은 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p></div>';
+        chapterBar(list, '✝️ 회개', function(){ openRepentance(); });
+        return;
+      }
+      title.textContent = v.bk + ' ' + v.ch + '장';
+      sub.textContent = (v.v1 === v.v2 ? v.v1 + '절' : v.v1 + '-' + v.v2 + '절') + ' · 장 전체 보기';
+      list.innerHTML = '';
+      chapterBar(list, '✝️ 회개', function(){ openRepentance(); });
+      chapterRows(list, arr, v.v1, v.v2);
+    });
+  }
+  function openRepentance(){
+    var sheet = document.getElementById('verse-sheet');
+    var back = document.getElementById('verse-back');
+    var list = document.getElementById('verse-list');
+    var title = document.getElementById('verse-title');
+    var sub = document.getElementById('verse-sub');
+    if (!sheet || !list) return;
+    sheet.classList.add('open');
+    if (back) back.classList.add('open');
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-chip'), function(c){
+      c.classList.toggle('on', c.getAttribute('data-theme') === 'repent');
+    });
+    title.textContent = '✝️ 회개 · 순결의 진리';
+    sub.textContent = '폴 워셔 설교 정리 · 음란의 죄 회개';
+    list.innerHTML = '<div class="verse-item"><p>불러오는 중…</p></div>';
+    loadRepentance(function(doc){
+      if (!doc || !doc.sections) {
+        list.innerHTML = '<div class="verse-item"><p>내용을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p></div>';
+        return;
+      }
+      title.textContent = doc.emoji + ' ' + doc.title;
+      sub.textContent = doc.sub;
+      list.innerHTML = '';
+      var jump = document.createElement('div');
+      jump.className = 'verse-jump';
+      list.appendChild(jump);
+
+      if (doc.source) {
+        var src = document.createElement('div');
+        src.className = 'rep-src';
+        var sb = document.createElement('b');
+        sb.textContent = doc.source.title;
+        src.appendChild(sb);
+        var so = document.createElement('span');
+        so.textContent = doc.source.origin;
+        src.appendChild(so);
+        var sa = document.createElement('a');
+        sa.href = doc.source.url;
+        sa.target = '_blank';
+        sa.rel = 'noopener noreferrer';
+        sa.textContent = '원문 블로그 보기 ›';
+        src.appendChild(document.createElement('br'));
+        src.appendChild(sa);
+        list.appendChild(src);
+      }
+
+      doc.sections.forEach(function(sec){
+        var box = document.createElement('div');
+        box.className = 'rep-sec';
+        var head = document.createElement('div');
+        head.className = 'rep-sec-head';
+        var num = document.createElement('span');
+        num.className = 'rep-num';
+        num.textContent = sec.num;
+        var st = document.createElement('div');
+        st.className = 'rep-sec-title';
+        st.textContent = sec.title;
+        head.appendChild(num);
+        head.appendChild(st);
+        box.appendChild(head);
+
+        sec.items.forEach(function(it){
+          if (it.type === 'text') {
+            var p = document.createElement('p');
+            p.className = 'rep-text';
+            p.textContent = it.text;
+            box.appendChild(p);
+          } else if (it.type === 'quote') {
+            var q = document.createElement('div');
+            q.className = 'rep-quote';
+            q.textContent = it.text;
+            box.appendChild(q);
+          } else if (it.type === 'prayer') {
+            var pr = document.createElement('div');
+            pr.className = 'rep-prayer';
+            var pl = document.createElement('span');
+            pl.textContent = it.label || '기도';
+            var pp = document.createElement('p');
+            pp.textContent = it.text;
+            pr.appendChild(pl);
+            pr.appendChild(pp);
+            box.appendChild(pr);
+          } else if (it.type === 'list') {
+            var lw = document.createElement('div');
+            lw.className = 'rep-list-wrap';
+            if (it.heading) {
+              var lh = document.createElement('div');
+              lh.className = 'rep-subh';
+              lh.textContent = it.heading;
+              lw.appendChild(lh);
+            }
+            var ul = document.createElement('ul');
+            ul.className = 'rep-list';
+            it.rows.forEach(function(r){
+              var li = document.createElement('li');
+              li.textContent = r;
+              ul.appendChild(li);
+            });
+            lw.appendChild(ul);
+            box.appendChild(lw);
+          } else if (it.type === 'terms') {
+            var tw = document.createElement('div');
+            tw.className = 'rep-terms';
+            it.rows.forEach(function(r){
+              var tc = document.createElement('div');
+              tc.className = 'rep-term';
+              var tb = document.createElement('b');
+              tb.textContent = r.term;
+              var tp = document.createElement('p');
+              tp.textContent = r.desc;
+              tc.appendChild(tb);
+              tc.appendChild(tp);
+              tw.appendChild(tc);
+            });
+            box.appendChild(tw);
+          } else if (it.type === 'verse') {
+            var vc = document.createElement('div');
+            vc.className = 'rep-verse';
+            vc.setAttribute('role', 'button');
+            vc.setAttribute('tabindex', '0');
+            var vh = document.createElement('div');
+            vh.className = 'rv-head';
+            var badge = document.createElement('span');
+            badge.className = 'rv-badge';
+            badge.textContent = '📖 말씀';
+            var rf = document.createElement('span');
+            rf.className = 'rv-ref';
+            rf.textContent = it.ref;
+            var mr = document.createElement('span');
+            mr.className = 'rv-more';
+            mr.textContent = it.ch + '장 전체 ›';
+            vh.appendChild(badge);
+            vh.appendChild(rf);
+            vh.appendChild(mr);
+            vc.appendChild(vh);
+            var vb = document.createElement('div');
+            vb.className = 'rv-body';
+            it.verses.forEach(function(vs){
+              var ln = document.createElement('p');
+              ln.className = 'rv-line';
+              var nn = document.createElement('span');
+              nn.className = 'rv-n';
+              nn.textContent = vs.n;
+              ln.appendChild(nn);
+              ln.appendChild(document.createTextNode(vs.t));
+              vb.appendChild(ln);
+            });
+            vc.appendChild(vb);
+            if (it.note) {
+              var vn = document.createElement('div');
+              vn.className = 'rv-note';
+              vn.textContent = it.note;
+              vc.appendChild(vn);
+            }
+            vc.addEventListener('click', function(){ openRepentChapter(it); });
+            box.appendChild(vc);
+          }
+        });
+
+        list.appendChild(box);
+        var jbtn = document.createElement('button');
+        jbtn.type = 'button';
+        jbtn.className = 'vj-chip';
+        jbtn.textContent = sec.chip;
+        jbtn.addEventListener('click', function(){
+          Array.prototype.forEach.call(jump.querySelectorAll('.vj-chip'), function(b){ b.classList.remove('on'); });
+          jbtn.classList.add('on');
+          list.scrollTo({ top: Math.max(0, box.offsetTop - 4), behavior: 'smooth' });
+        });
+        jump.appendChild(jbtn);
+      });
+      list.scrollTop = 0;
+    });
+  }
+
   function closeVerseSheet(){
     var sheet = document.getElementById('verse-sheet');
     var back = document.getElementById('verse-back');
@@ -1617,6 +1872,7 @@
     chip.addEventListener('click', function(){
       var id = chip.getAttribute('data-theme');
       if (id === 'bible') openBible();
+      else if (id === 'repent') openRepentance();
       else openVerseSheet(id);
     });
   });
