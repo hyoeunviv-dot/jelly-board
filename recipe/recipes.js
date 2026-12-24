@@ -790,5 +790,21 @@ window.DEFAULT_RECIPES = [
     ],
     memo: '계랑스푼 기준(1T:15ml, 1t:5ml)',
     fav: false
+  },
+  {
+    id: 'pork-cutlet-af',
+    t: '생고기돈가스(에프)',
+    desc: '',
+    cat: 'main',
+    time: '',
+    sauce: [],
+    ings: [],
+    steps: [
+      '기름 봉지에 넣고 바르기',
+      '165 10분',
+      '200도 5분'
+    ],
+    memo: '',
+    fav: false
   }
 ];
