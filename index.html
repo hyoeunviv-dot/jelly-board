@@ -251,6 +251,13 @@
   .closet-mode{flex:1;padding:6px 0;border-radius:999px;border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--muted);font-family:inherit;cursor:pointer}
   .closet-mode.on{background:#FFF8F1;color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.08)}
   .closet-note{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 2px 2px;line-height:1.45}
+  .dye-box{margin-top:10px;padding:9px 8px 8px;border:1px solid var(--line);border-radius:14px;background:var(--paper-2)}
+  .dye-lbl{font-size:11.5px;font-weight:700;color:var(--red-deep);margin:0 2px 7px;display:flex;justify-content:space-between;align-items:center}
+  .dye-lbl span{font-weight:500;color:var(--muted);font-size:10.5px}
+  .dye-swatches{display:flex;flex-wrap:wrap;gap:6px}
+  .dye-btn{border:1.5px solid var(--line);border-radius:999px;background:#FFF;padding:4px 8px 4px 5px;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink);font-family:inherit;cursor:pointer}
+  .dye-btn i{width:13px;height:13px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15);flex:0 0 auto}
+  .dye-btn.on{border-color:var(--red);background:#FBEAE7;color:var(--red-deep);font-weight:700}
   .closet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .closet-item{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:6px 4px 5px;
     display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -629,6 +636,8 @@
   var FAMPOSE = {dad:0, mom:0, baby:0};
   var FAMOUT = {dad:'casual', mom:'casual', baby:'casual'};
   var FAMHAIR = {dad:'base', mom:'base', baby:'base'};
+  var FAMHCOLOR = {dad:'orig', mom:'orig', baby:'orig'};
+  var JEHCOLOR = 'orig';
   try {
     var savedOut = JSON.parse(localStorage.getItem('famOutfit') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){ if (typeof savedOut[k] === 'string') FAMOUT[k] = savedOut[k]; });
@@ -637,6 +646,11 @@
     var savedHair = JSON.parse(localStorage.getItem('famHair') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){ if (typeof savedHair[k] === 'string') FAMHAIR[k] = savedHair[k]; });
   } catch (err) {}
+  try {
+    var savedHC = JSON.parse(localStorage.getItem('famHairColor') || '{}') || {};
+    ['dad','mom','baby'].forEach(function(k){ if (typeof savedHC[k] === 'string') FAMHCOLOR[k] = savedHC[k]; });
+  } catch (err) {}
+  try { JEHCOLOR = localStorage.getItem('jesusHairColor') || 'orig'; } catch (err) {}
   try {
     var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){
@@ -765,14 +779,21 @@
   function renderFam(){
     ['dad','mom','baby'].forEach(function(k){
       var fit = famFit(k);
+      var src = famSrc(k);
+      var out = FAMOUT[k] || 'casual';
+      var st = FAMHAIR[k] || 'base';
+      var hc = FAMHCOLOR[k] || 'orig';
+      var useDye = (out === 'casual' && FAMPOSE[k] === 0 && hc !== 'orig');
       var a = document.getElementById('fam-' + k);
       if (a) {
-        if (a.getAttribute('src') !== famSrc(k)) a.setAttribute('src', famSrc(k));
+        if (useDye) applyHairDye(a, k, st, hc, src);
+        else { a.dataset.dyeKey = ''; if (a.getAttribute('src') !== src) a.setAttribute('src', src); }
         a.style.height = (FAM_BASE_H[k] * fit * ZOOM[k]).toFixed(1) + '%';
       }
       var b = document.getElementById('frow-' + k);
       if (b) {
-        if (b.getAttribute('src') !== famSrc(k)) b.setAttribute('src', famSrc(k));
+        if (useDye) applyHairDye(b, k, st, hc, src);
+        else { b.dataset.dyeKey = ''; if (b.getAttribute('src') !== src) b.setAttribute('src', src); }
         b.style.height = Math.round(FAM_ROW_H[k] * fit * ZOOM[k]) + 'px';
       }
     });
@@ -876,7 +897,16 @@
     var bsrc = 'assets/bg' + (ROOMS[r].bg || (r + 1)) + '.jpg?v=6';
     var jsrc = jSrc(p);
     if (bg && bg.getAttribute('src') !== bsrc) bg.setAttribute('src', bsrc);
-    if (jc && jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
+    if (jc) {
+      if (JEOUT === 'casual' && JEHCOLOR && JEHCOLOR !== 'orig') {
+        var jst = JEHAIR || 'base';
+        var jBase = (jst === 'base') ? 'assets/jc1.png' : ('assets/hair/jesus_hair_' + jst + '.webp?v=1');
+        applyHairDye(jc, 'jesus', jst, JEHCOLOR, jBase);
+      } else {
+        jc.dataset.dyeKey = '';
+        if (jc.getAttribute('src') !== jsrc) jc.setAttribute('src', jsrc);
+      }
+    }
     applyRoom(r);
   }
 
@@ -1333,13 +1363,108 @@
     return 'assets/hair/' + k + '_hair_' + item + '.webp?v=1';
   }
 
+  var HAIR_COLORS = [
+    ['orig', '원래 색', 'linear-gradient(135deg,#fff,#e6d9cf)'],
+    ['#2c2a2e', '블랙', '#2c2a2e'],
+    ['#4e3729', '다크브라운', '#4e3729'],
+    ['#754c33', '초코브라운', '#754c33'],
+    ['#c29b76', '밀크티', '#c29b76'],
+    ['#e5be62', '허니골드', '#e5be62'],
+    ['#9aa0a8', '애쉬그레이', '#9aa0a8'],
+    ['#d8dce4', '실버', '#d8dce4'],
+    ['#e6739f', '체리핑크', '#e6739f'],
+    ['#b8424d', '와인레드', '#b8424d'],
+    ['#a988db', '라벤더', '#a988db'],
+    ['#69b8b0', '민트블루', '#69b8b0'],
+    ['#639ce0', '스카이블루', '#639ce0']
+  ];
+  var HAIR_DYE_CACHE = {};
+  var HAIR_IMG_CACHE = {};
+  function loadImgOnce(url){
+    if (HAIR_IMG_CACHE[url]) return HAIR_IMG_CACHE[url];
+    HAIR_IMG_CACHE[url] = new Promise(function(resolve, reject){
+      var im = new Image();
+      im.onload = function(){ resolve(im); };
+      im.onerror = reject;
+      im.src = url;
+    });
+    return HAIR_IMG_CACHE[url];
+  }
+  function hexToRgb(hex){
+    var h = hex.replace('#','');
+    return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+  }
+  function applyHairDye(imgEl, k, st, colorHex, fallbackSrc){
+    if (!imgEl) return;
+    if (!colorHex || colorHex === 'orig') {
+      imgEl.dataset.dyeKey = '';
+      if (imgEl.getAttribute('src') !== fallbackSrc) imgEl.setAttribute('src', fallbackSrc);
+      return;
+    }
+    var key = k + '|' + st + '|' + colorHex;
+    imgEl.dataset.dyeKey = key;
+    if (HAIR_DYE_CACHE[key]) {
+      if (imgEl.getAttribute('src') !== HAIR_DYE_CACHE[key]) imgEl.setAttribute('src', HAIR_DYE_CACHE[key]);
+      return;
+    }
+    if (imgEl.getAttribute('src') !== fallbackSrc) imgEl.setAttribute('src', fallbackSrc);
+    var maskUrl = 'assets/hair/mask_' + k + '_' + st + '.png?v=1';
+    Promise.all([loadImgOnce(fallbackSrc), loadImgOnce(maskUrl)]).then(function(res){
+      var base = res[0], mImg = res[1];
+      var w = base.naturalWidth, h = base.naturalHeight;
+      if (!w || !h) return;
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(base, 0, 0, w, h);
+      var id = ctx.getImageData(0, 0, w, h);
+      var d = id.data;
+      var mc = document.createElement('canvas'); mc.width = w; mc.height = h;
+      var mctx = mc.getContext('2d');
+      mctx.drawImage(mImg, 0, 0, w, h);
+      var md = mctx.getImageData(0, 0, w, h).data;
+      var lums = [];
+      for (var i = 0; i < d.length; i += 4) {
+        if (md[i] > 140 && d[i+3] > 80) {
+          lums.push((0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255);
+        }
+      }
+      var medL = 0.25;
+      if (lums.length > 20) {
+        lums.sort(function(a,b){ return a-b; });
+        medL = Math.max(0.12, lums[Math.floor(lums.length / 2)]);
+      }
+      var rgb = hexToRgb(colorHex), tr = rgb[0], tg = rgb[1], tb = rgb[2];
+      for (var j = 0; j < d.length; j += 4) {
+        var m = md[j] / 255;
+        if (m < 0.01) continue;
+        var r = d[j], g = d[j+1], b = d[j+2];
+        var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+        var lRel = Math.max(0.35, Math.min(1.55, lum / medL));
+        var kMul = 0.18 + 0.82 * lRel;
+        var nr = Math.min(255, tr * kMul);
+        var ng = Math.min(255, tg * kMul);
+        var nb = Math.min(255, tb * kMul);
+        d[j]   = Math.round(r * (1 - m) + nr * m);
+        d[j+1] = Math.round(g * (1 - m) + ng * m);
+        d[j+2] = Math.round(b * (1 - m) + nb * m);
+      }
+      ctx.putImageData(id, 0, 0);
+      var url = c.toDataURL('image/png');
+      HAIR_DYE_CACHE[key] = url;
+      if (imgEl.dataset.dyeKey === key) imgEl.setAttribute('src', url);
+    }).catch(function(){});
+  }
+
   function renderCloset(){
     var grid = document.getElementById('closet-grid');
     if (!grid) return;
     grid.innerHTML = '';
     var oldNote = document.getElementById('closet-hair-note');
     if (oldNote && oldNote.parentNode) oldNote.parentNode.removeChild(oldNote);
+    var oldDye = document.getElementById('closet-dye-box');
+    if (oldDye && oldDye.parentNode) oldDye.parentNode.removeChild(oldDye);
     var isJesus = closetWho === 'jesus';
+    var curHC = isJesus ? JEHCOLOR : (FAMHCOLOR[closetWho] || 'orig');
     var list = closetMode === 'hair' ? HAIRS[closetWho] : OUTFITS[closetWho];
     list.forEach(function(o){
       var d = document.createElement('div');
@@ -1348,7 +1473,9 @@
         : ((isJesus ? JEOUT : FAMOUT[closetWho]) === o[0]);
       d.className = 'closet-item' + (active ? ' on' : '');
       var im = document.createElement('img');
-      im.src = closetMode === 'hair' ? hairSrc(closetWho, o[0]) : outfitSrc(closetWho, o[0]);
+      var baseSrc = closetMode === 'hair' ? hairSrc(closetWho, o[0]) : outfitSrc(closetWho, o[0]);
+      if (closetMode === 'hair' && curHC !== 'orig') applyHairDye(im, closetWho, o[0], curHC, baseSrc);
+      else im.src = baseSrc;
       im.alt = o[1]; im.loading = 'lazy';
       var sp = document.createElement('span'); sp.textContent = o[1];
       d.appendChild(im); d.appendChild(sp);
@@ -1386,10 +1513,47 @@
       grid.appendChild(d);
     });
     if (closetMode === 'hair') {
+      var dyeBox = document.createElement('div');
+      dyeBox.id = 'closet-dye-box';
+      dyeBox.className = 'dye-box';
+      var lbl = document.createElement('div');
+      lbl.className = 'dye-lbl';
+      lbl.innerHTML = '🎨 염색 컬러 <span>12색</span>';
+      dyeBox.appendChild(lbl);
+      var sw = document.createElement('div');
+      sw.className = 'dye-swatches';
+      HAIR_COLORS.forEach(function(hc){
+        var bt = document.createElement('button');
+        bt.type = 'button';
+        bt.className = 'dye-btn' + (curHC === hc[0] ? ' on' : '');
+        var dot = document.createElement('i');
+        dot.style.background = hc[2];
+        bt.appendChild(dot);
+        bt.appendChild(document.createTextNode(hc[1]));
+        bt.addEventListener('click', function(){
+          if (isJesus) {
+            JEHCOLOR = hc[0];
+            try { localStorage.setItem('jesusHairColor', JEHCOLOR); } catch (err) {}
+            renderRoom(); renderCloset();
+            return;
+          }
+          FAMHCOLOR[closetWho] = hc[0];
+          if (hc[0] !== 'orig') { FAMOUT[closetWho] = 'casual'; FAMPOSE[closetWho] = 0; }
+          try {
+            localStorage.setItem('famHairColor', JSON.stringify(FAMHCOLOR));
+            localStorage.setItem('famOutfit', JSON.stringify(FAMOUT));
+            localStorage.setItem('famPose', JSON.stringify(FAMPOSE));
+          } catch (err) {}
+          renderFam(); renderCloset();
+        });
+        sw.appendChild(bt);
+      });
+      dyeBox.appendChild(sw);
+      grid.parentNode.appendChild(dyeBox);
       var note = document.createElement('p');
       note.id = 'closet-hair-note';
       note.className = 'closet-note';
-      note.textContent = '평상복·기본 자세 기준 자연스러운 헤어 그림이에요. 다른 옷이나 자세를 고르면 기본 머리로 돌아와요.';
+      note.textContent = '평상복·기본 자세 기준 헤어와 염색(12색)이에요. 다른 옷이나 자세를 고르면 기본 머리로 돌아와요.';
       grid.parentNode.appendChild(note);
     }
     Array.prototype.forEach.call(document.querySelectorAll('.closet-mode'), function(m){
