@@ -801,8 +801,8 @@ window.DEFAULT_RECIPES = [
     ings: [],
     steps: [
       '기름 봉지에 넣고 바르기',
-      '165 10분',
-      '200도 5분'
+      '170 13분',
+      '200 10'
     ],
     memo: '',
     fav: false
