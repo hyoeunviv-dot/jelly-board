@@ -247,6 +247,10 @@
   .closet-tab{flex:1;padding:8px 0;border-radius:999px;border:1px solid var(--red-line);background:transparent;
     font-size:12.5px;color:var(--muted);font-family:inherit}
   .closet-tab.on{background:var(--red);border-color:var(--red);color:#FFF8F1;font-weight:700}
+  .closet-modes{display:flex;gap:6px;margin-bottom:8px;padding:3px;border-radius:999px;background:rgba(185,58,52,.07)}
+  .closet-mode{flex:1;padding:6px 0;border-radius:999px;border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--muted);font-family:inherit;cursor:pointer}
+  .closet-mode.on{background:#FFF8F1;color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  .closet-note{font-size:11.5px;color:var(--muted);text-align:center;margin:8px 2px 2px;line-height:1.45}
   .closet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .closet-item{border:1px solid var(--line);border-radius:14px;background:var(--paper-2);padding:6px 4px 5px;
     display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -450,6 +454,10 @@
           <div class="closet-title">👗 가족 옷장</div>
           <button class="closet-close" id="closet-close" aria-label="닫기">✕</button>
         </div>
+        <div class="closet-modes" id="closet-modes">
+          <button class="closet-mode on" data-mode="outfit">👗 옷</button>
+          <button class="closet-mode" data-mode="hair">💇 헤어</button>
+        </div>
         <div class="closet-tabs" id="closet-tabs">
           <button class="closet-tab on" data-who="dad">아빠</button>
           <button class="closet-tab" data-who="mom">엄마</button>
@@ -620,9 +628,14 @@
   }
   var FAMPOSE = {dad:0, mom:0, baby:0};
   var FAMOUT = {dad:'casual', mom:'casual', baby:'casual'};
+  var FAMHAIR = {dad:'base', mom:'base', baby:'base'};
   try {
     var savedOut = JSON.parse(localStorage.getItem('famOutfit') || '{}') || {};
     ['dad','mom','baby'].forEach(function(k){ if (typeof savedOut[k] === 'string') FAMOUT[k] = savedOut[k]; });
+  } catch (err) {}
+  try {
+    var savedHair = JSON.parse(localStorage.getItem('famHair') || '{}') || {};
+    ['dad','mom','baby'].forEach(function(k){ if (typeof savedHair[k] === 'string') FAMHAIR[k] = savedHair[k]; });
   } catch (err) {}
   try {
     var savedPose = JSON.parse(localStorage.getItem('famPose') || '{}') || {};
@@ -731,7 +744,9 @@
   }
   function famSrc(k){
     var out = FAMOUT[k] || 'casual';
+    var hair = FAMHAIR[k] || 'base';
     var i = FAMPOSE[k];
+    if (hair !== 'base' && out === 'casual' && i === 0) return 'assets/hair/' + k + '_hair_' + hair + '.webp?v=1';
     if (out !== 'casual') {
       if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp';
       return 'assets/v3/' + k + '_' + out + '.webp';
@@ -789,6 +804,10 @@
 
   function cycleFam(k){
     var before = famSrc(k);
+    if (FAMHAIR[k] && FAMHAIR[k] !== 'base') {
+      FAMHAIR[k] = 'base';
+      try { localStorage.setItem('famHair', JSON.stringify(FAMHAIR)); } catch (err) {}
+    }
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
     try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
     renderFam();
@@ -1129,6 +1148,7 @@
     poseIdx = (cur + 1) % n;
     var hadOutfit = (JEOUT && JEOUT !== 'casual');
     if (hadOutfit) { JEOUT = 'casual'; try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {} }
+    if (JEHAIR && JEHAIR !== 'base') { JEHAIR = 'base'; try { localStorage.setItem('jesusHair', JEHAIR); } catch (err) {} }
     var jc = document.getElementById('jesus-img');
     jc.style.opacity = '1';
     jc.setAttribute('src', 'assets/jc' + (poseIdx + 1) + '.png');
@@ -1286,41 +1306,92 @@
   };
   var JEOUT = 'casual';
   try { var jo = localStorage.getItem('jesusOutfit'); if (jo) JEOUT = jo; } catch (err) {}
+  var JEHAIR = 'base';
+  try { var jh = localStorage.getItem('jesusHair'); if (jh) JEHAIR = jh; } catch (err) {}
+  var HAIRS = {
+    dad:  [['base','기본 머리'],['dandy','댄디컷 · 다크브라운'],['perm','웨이브펌 · 애쉬'],['silver','투블럭 · 실버']],
+    mom:  [['base','기본 머리'],['bob','단발 C컬 · 초코'],['pony','포니테일 · 밀크티'],['wave','긴 웨이브 · 체리']],
+    baby: [['base','기본 머리'],['pigtail','양갈래 · 브라운'],['bob','버섯 단발 · 다크'],['bun','똥머리 · 허니']],
+    jesus:[['base','기본 머리'],['long','긴 생머리 · 다크'],['half','반묶음 · 체스트넛'],['wave','웨이브 · 허니']]
+  };
   function jSrc(p){
+    if (JEHAIR && JEHAIR !== 'base' && JEOUT === 'casual') return 'assets/hair/jesus_hair_' + JEHAIR + '.webp?v=1';
     if (JEOUT && JEOUT !== 'casual') return 'assets/v3/jesus_' + JEOUT + '.webp';
     return 'assets/jc' + (p + 1) + '.png';
   }
   var closetWho = 'dad';
+  var closetMode = 'outfit';
 
   function outfitSrc(k, item){
     if (k === 'jesus') return item === 'casual' ? 'assets/jc1.png' : ('assets/v3/jesus_' + item + '.webp');
     return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp');
+  }
+  function hairSrc(k, item){
+    if (item === 'base') return k === 'jesus' ? 'assets/jc1.png' : ('assets/fam_' + k + '_1.png');
+    return 'assets/hair/' + k + '_hair_' + item + '.webp?v=1';
   }
 
   function renderCloset(){
     var grid = document.getElementById('closet-grid');
     if (!grid) return;
     grid.innerHTML = '';
-    OUTFITS[closetWho].forEach(function(o){
+    var oldNote = document.getElementById('closet-hair-note');
+    if (oldNote && oldNote.parentNode) oldNote.parentNode.removeChild(oldNote);
+    var isJesus = closetWho === 'jesus';
+    var list = closetMode === 'hair' ? HAIRS[closetWho] : OUTFITS[closetWho];
+    list.forEach(function(o){
       var d = document.createElement('div');
-      var isJesus = closetWho === 'jesus';
-      d.className = 'closet-item' + (((isJesus ? JEOUT : FAMOUT[closetWho]) === o[0]) ? ' on' : '');
+      var active = closetMode === 'hair'
+        ? ((isJesus ? JEHAIR : FAMHAIR[closetWho]) === o[0])
+        : ((isJesus ? JEOUT : FAMOUT[closetWho]) === o[0]);
+      d.className = 'closet-item' + (active ? ' on' : '');
       var im = document.createElement('img');
-      im.src = outfitSrc(closetWho, o[0]); im.alt = o[1]; im.loading = 'lazy';
+      im.src = closetMode === 'hair' ? hairSrc(closetWho, o[0]) : outfitSrc(closetWho, o[0]);
+      im.alt = o[1]; im.loading = 'lazy';
       var sp = document.createElement('span'); sp.textContent = o[1];
       d.appendChild(im); d.appendChild(sp);
       d.addEventListener('click', function(){
+        if (closetMode === 'hair') {
+          if (isJesus) {
+            JEHAIR = o[0];
+            if (JEHAIR !== 'base') JEOUT = 'casual';
+            try { localStorage.setItem('jesusHair', JEHAIR); localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {}
+            renderRoom(); renderCloset();
+            return;
+          }
+          FAMHAIR[closetWho] = o[0];
+          if (FAMHAIR[closetWho] !== 'base') { FAMOUT[closetWho] = 'casual'; FAMPOSE[closetWho] = 0; }
+          try {
+            localStorage.setItem('famHair', JSON.stringify(FAMHAIR));
+            localStorage.setItem('famOutfit', JSON.stringify(FAMOUT));
+            localStorage.setItem('famPose', JSON.stringify(FAMPOSE));
+          } catch (err) {}
+          renderFam(); renderCloset();
+          return;
+        }
         if (isJesus) {
           JEOUT = o[0];
-          try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {}
+          if (JEOUT !== 'casual') JEHAIR = 'base';
+          try { localStorage.setItem('jesusOutfit', JEOUT); localStorage.setItem('jesusHair', JEHAIR); } catch (err) {}
           renderRoom(); renderCloset();
           return;
         }
         FAMOUT[closetWho] = o[0];
-        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
+        if (FAMOUT[closetWho] !== 'casual') FAMHAIR[closetWho] = 'base';
+        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); localStorage.setItem('famHair', JSON.stringify(FAMHAIR)); } catch (err) {}
         renderFam(); renderCloset();
       });
       grid.appendChild(d);
+    });
+    if (closetMode === 'hair') {
+      var note = document.createElement('p');
+      note.id = 'closet-hair-note';
+      note.className = 'closet-note';
+      note.textContent = '평상복·기본 자세 기준 자연스러운 헤어 그림이에요. 다른 옷이나 자세를 고르면 기본 머리로 돌아와요.';
+      grid.parentNode.appendChild(note);
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.closet-mode'), function(m){
+      m.classList.toggle('on', m.getAttribute('data-mode') === closetMode);
     });
     Array.prototype.forEach.call(document.querySelectorAll('.closet-tab'), function(t){
       t.classList.toggle('on', t.getAttribute('data-who') === closetWho);
@@ -1341,6 +1412,9 @@
   if (closetClose) closetClose.addEventListener('click', function(){ openCloset(false); });
   var closetBack = document.getElementById('closet-back');
   if (closetBack) closetBack.addEventListener('click', function(){ openCloset(false); });
+  Array.prototype.forEach.call(document.querySelectorAll('.closet-mode'), function(m){
+    m.addEventListener('click', function(){ closetMode = m.getAttribute('data-mode'); renderCloset(); });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.closet-tab'), function(t){
     t.addEventListener('click', function(){ closetWho = t.getAttribute('data-who'); renderCloset(); });
   });
