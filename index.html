@@ -748,8 +748,9 @@
     var i = FAMPOSE[k];
     if (hair !== 'base' && out === 'casual' && i === 0) return 'assets/hair/' + k + '_hair_' + hair + '.webp?v=1';
     if (out !== 'casual') {
-      if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp';
-      return 'assets/v3/' + k + '_' + out + '.webp';
+      var vb = (k === 'dad' && out === 'boxing') ? '?v=roka2' : '';
+      if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp' + vb;
+      return 'assets/v3/' + k + '_' + out + '.webp' + vb;
     }
     if (i >= 4 && i < 4 + POSE_FILES.length) return 'assets/pose/' + k + '_' + POSE_FILES[i-4] + '.webp';
     return 'assets/fam_' + k + '_' + (Math.min(i,3) + 1) + '.png';
@@ -1324,7 +1325,8 @@
 
   function outfitSrc(k, item){
     if (k === 'jesus') return item === 'casual' ? 'assets/jc1.png' : ('assets/v3/jesus_' + item + '.webp');
-    return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp');
+    var vb = (k === 'dad' && item === 'boxing') ? '?v=roka2' : '';
+    return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp' + vb);
   }
   function hairSrc(k, item){
     if (item === 'base') return k === 'jesus' ? 'assets/jc1.png' : ('assets/fam_' + k + '_1.png');
