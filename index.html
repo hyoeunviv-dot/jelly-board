@@ -686,6 +686,19 @@
       .catch(function(){});
   }
 
+  /* 옷 × 헤어 조합 그림 목록 (서 있는 자세 p0). 없는 조합은 옷 그림 그대로 보여 준다 */
+  var OUTFIT_HAIR_COMBO = {};
+  function loadOutfitHairCombos(){
+    fetch('assets/hair/outfit_hair_combos.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(list){
+        OUTFIT_HAIR_COMBO = {};
+        if (list && list.length) list.forEach(function(n){ OUTFIT_HAIR_COMBO[n] = 1; });
+        renderFam(); renderRoom();
+      })
+      .catch(function(){});
+  }
+
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
   function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -777,6 +790,9 @@
     if (hair !== 'base' && out === 'casual') {
       if (i === 0) return 'assets/hair/' + k + '_hair_' + hair + '.webp?v=1';
       if (HAIR_COMBO[k + '_hair_' + hair + '_p' + i]) return 'assets/hair/' + k + '_hair_' + hair + '_p' + i + '.webp?v=1';
+    }
+    if (i === 0 && out !== 'casual' && hair !== 'base') {
+      if (OUTFIT_HAIR_COMBO[k + '_' + out + '_hair_' + hair]) return 'assets/hair/' + k + '_' + out + '_hair_' + hair + '.webp?v=1';
     }
     if (out !== 'casual') {
       var vb = (k === 'dad' && out === 'boxing') ? '?v=roka2' : '';
@@ -1364,6 +1380,9 @@
   };
   function jSrc(p){
     if (JEHAIR && JEHAIR !== 'base' && JEOUT === 'casual') return 'assets/hair/jesus_hair_' + JEHAIR + '.webp?v=1';
+    if (p === 0 && JEOUT !== 'casual' && JEHAIR && JEHAIR !== 'base' && OUTFIT_HAIR_COMBO['jesus_' + JEOUT + '_hair_' + JEHAIR]) {
+      return 'assets/hair/jesus_' + JEOUT + '_hair_' + JEHAIR + '.webp?v=1';
+    }
     if (JEOUT && JEOUT !== 'casual') return 'assets/v3/jesus_' + JEOUT + '.webp';
     return 'assets/jc' + (p + 1) + '.png';
   }
@@ -1500,16 +1519,14 @@
         if (closetMode === 'hair') {
           if (isJesus) {
             JEHAIR = o[0];
-            if (JEHAIR !== 'base') JEOUT = 'casual';
-            try { localStorage.setItem('jesusHair', JEHAIR); localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {}
+            try { localStorage.setItem('jesusHair', JEHAIR); } catch (err) {}
             renderRoom(); renderCloset();
             return;
           }
           FAMHAIR[closetWho] = o[0];
-          if (FAMHAIR[closetWho] !== 'base') { FAMOUT[closetWho] = 'casual'; FAMPOSE[closetWho] = 0; }
+          if (FAMHAIR[closetWho] !== 'base') FAMPOSE[closetWho] = 0;
           try {
             localStorage.setItem('famHair', JSON.stringify(FAMHAIR));
-            localStorage.setItem('famOutfit', JSON.stringify(FAMOUT));
             localStorage.setItem('famPose', JSON.stringify(FAMPOSE));
           } catch (err) {}
           renderFam(); renderCloset();
@@ -1517,14 +1534,12 @@
         }
         if (isJesus) {
           JEOUT = o[0];
-          if (JEOUT !== 'casual') JEHAIR = 'base';
-          try { localStorage.setItem('jesusOutfit', JEOUT); localStorage.setItem('jesusHair', JEHAIR); } catch (err) {}
+          try { localStorage.setItem('jesusOutfit', JEOUT); } catch (err) {}
           renderRoom(); renderCloset();
           return;
         }
         FAMOUT[closetWho] = o[0];
-        if (FAMOUT[closetWho] !== 'casual') FAMHAIR[closetWho] = 'base';
-        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); localStorage.setItem('famHair', JSON.stringify(FAMHAIR)); } catch (err) {}
+        try { localStorage.setItem('famOutfit', JSON.stringify(FAMOUT)); } catch (err) {}
         renderFam(); renderCloset();
       });
       grid.appendChild(d);
@@ -1570,7 +1585,7 @@
       var note = document.createElement('p');
       note.id = 'closet-hair-note';
       note.className = 'closet-note';
-      note.textContent = '평상복 자세마다 헤어 그림이 있어요. 아직 없는 자세는 기본 머리로 보이고, 염색(12색)은 기본 자세에서만 적용돼요.';
+      note.textContent = '평상복 자세마다 헤어 그림이 있어요. 옷과 헤어를 함께 고르면 서 있는 자세에서 옷×헤어 그림으로 보여요. 염색(12색)은 평상복 기본 자세에서만 적용돼요.';
       grid.parentNode.appendChild(note);
     }
     Array.prototype.forEach.call(document.querySelectorAll('.closet-mode'), function(m){
@@ -2201,6 +2216,7 @@
   renderFam();
   loadCombos();
   loadHairCombos();
+  loadOutfitHairCombos();
   makeSnow();
 
   /* 마지막으로 고른 방을 기억해 두었다가 그 방으로 연다 */
