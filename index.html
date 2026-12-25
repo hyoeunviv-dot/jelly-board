@@ -433,7 +433,7 @@
         <img src="assets/bg1.jpg?v=6" alt="성경을 펼친 책상이 있는 방" id="room-img">
         <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
-        <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png" alt="엄마" draggable="false">
+        <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png?v=sbob1" alt="엄마" draggable="false">
         <img class="fam baby hidden" id="fam-baby" src="assets/fam_baby_1.png" alt="아기" draggable="false">
         <div class="snow" id="snow" aria-hidden="true"></div>
         <div class="size-ctrl" id="size-ctrl" aria-label="인물 크기 조절">
@@ -452,7 +452,7 @@
       </div>
       <div class="family-row" id="family-row">
         <img class="frow-dad" id="frow-dad" src="assets/fam_dad_1.png" alt="아빠" title="톡 누르면 자세가 바뀌어요">
-        <img class="frow-mom" id="frow-mom" src="assets/fam_mom_1.png" alt="엄마" title="톡 누르면 자세가 바뀌어요">
+        <img class="frow-mom" id="frow-mom" src="assets/fam_mom_1.png?v=sbob1" alt="엄마" title="톡 누르면 자세가 바뀌어요">
         <img class="frow-baby" id="frow-baby" src="assets/fam_baby_1.png" alt="아기" title="톡 누르면 자세가 바뀌어요">
       </div>
       <div class="closet-back" id="closet-back"></div>
@@ -784,7 +784,8 @@
       return 'assets/v3/' + k + '_' + out + '.webp' + vb;
     }
     if (i >= 4 && i < 4 + POSE_FILES.length) return 'assets/pose/' + k + '_' + POSE_FILES[i-4] + '.webp';
-    return 'assets/fam_' + k + '_' + (Math.min(i,3) + 1) + '.png';
+    var baseV = (k === 'mom' && Math.min(i,3) === 0) ? '?v=sbob1' : '';
+    return 'assets/fam_' + k + '_' + (Math.min(i,3) + 1) + '.png' + baseV;
   }
   function famFit(k){
     var out = FAMOUT[k] || 'casual';
@@ -1356,8 +1357,8 @@
   var JEHAIR = 'base';
   try { var jh = localStorage.getItem('jesusHair'); if (jh) JEHAIR = jh; } catch (err) {}
   var HAIRS = {
-    dad:  [['base','기본 머리'],['dandy','댄디컷 · 다크브라운'],['perm','웨이브펌 · 애쉬'],['silver','투블럭 · 실버'],['partperm','가르마 애즈펌'],['pomade','올백 · 포마드'],['headband','스포츠 헤어밴드']],
-    mom:  [['base','기본 머리'],['bob','단발 C컬 · 초코'],['pony','포니테일 · 밀크티'],['wave','긴 웨이브 · 체리'],['twintail','긴 양갈래'],['puca','뿌까 양갈래']],
+    dad:  [['base','기본 머리'],['dandy','댄디컷 · 다크브라운'],['perm','웨이브펌 · 애쉬'],['silver','투블럭 · 실버'],['partperm','가르마 애즈펌'],['pomade','올백 · 포마드'],['headband','스포츠 헤어밴드'],['bandana','일본풍 두건']],
+    mom:  [['base','기본 머리'],['bob','단발 C컬 · 초코'],['pony','포니테일 · 밀크티'],['wave','긴 웨이브 · 체리'],['twintail','긴 양갈래'],['puca','뿌까 양갈래'],['hush','긴 레이어드 · 허쉬컷'],['shortflip','뻗친 숏단발 · 실핀'],['hippie','중단발 · 히피펌'],['sidebang','사이드뱅 · 레이어드']],
     baby: [['base','기본 머리'],['pigtail','양갈래 · 브라운'],['bob','버섯 단발 · 다크'],['straightbob','처피뱅 · 똑단발'],['bun','똥머리 · 허니']],
     jesus:[['base','기본 머리'],['long','긴 생머리 · 다크'],['half','반묶음 · 체스트넛'],['wave','웨이브 · 허니']]
   };
@@ -1371,11 +1372,11 @@
 
   function outfitSrc(k, item){
     if (k === 'jesus') return item === 'casual' ? 'assets/jc1.png' : ('assets/v3/jesus_' + item + '.webp');
-    var vb = (k === 'dad' && item === 'boxing') ? '?v=roka2' : '';
-    return item === 'casual' ? ('assets/fam_' + k + '_1.png') : ('assets/v3/' + k + '_' + item + '.webp' + vb);
+    var vb = (k === 'dad' && item === 'boxing') ? '?v=roka2' : (k === 'mom' && item === 'casual' ? '?v=sbob1' : '');
+    return item === 'casual' ? ('assets/fam_' + k + '_1.png' + vb) : ('assets/v3/' + k + '_' + item + '.webp' + vb);
   }
   function hairSrc(k, item){
-    if (item === 'base') return k === 'jesus' ? 'assets/jc1.png' : ('assets/fam_' + k + '_1.png');
+    if (item === 'base') return k === 'jesus' ? 'assets/jc1.png' : ('assets/fam_' + k + '_1.png' + (k === 'mom' ? '?v=sbob1' : ''));
     return 'assets/hair/' + k + '_hair_' + item + '.webp?v=1';
   }
 
