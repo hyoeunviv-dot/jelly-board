@@ -672,6 +672,20 @@
       .catch(function(){});
   }
 
+  /* 평상복 포즈별 헤어 그림 목록 (p1~p8). 없는 자세는 기본 머리 그림으로 보여 준다 */
+  var HAIR_COMBO = {};
+  function loadHairCombos(){
+    fetch('assets/hair/hair_combos.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(list){
+        if (!list || !list.length) return;
+        HAIR_COMBO = {};
+        list.forEach(function(n){ HAIR_COMBO[n] = 1; });
+        renderFam();
+      })
+      .catch(function(){});
+  }
+
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
   function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -760,7 +774,10 @@
     var out = FAMOUT[k] || 'casual';
     var hair = FAMHAIR[k] || 'base';
     var i = FAMPOSE[k];
-    if (hair !== 'base' && out === 'casual' && i === 0) return 'assets/hair/' + k + '_hair_' + hair + '.webp?v=1';
+    if (hair !== 'base' && out === 'casual') {
+      if (i === 0) return 'assets/hair/' + k + '_hair_' + hair + '.webp?v=1';
+      if (HAIR_COMBO[k + '_hair_' + hair + '_p' + i]) return 'assets/hair/' + k + '_hair_' + hair + '_p' + i + '.webp?v=1';
+    }
     if (out !== 'casual') {
       var vb = (k === 'dad' && out === 'boxing') ? '?v=roka2' : '';
       if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp' + vb;
@@ -826,16 +843,15 @@
 
   function cycleFam(k){
     var before = famSrc(k);
-    if (FAMHAIR[k] && FAMHAIR[k] !== 'base') {
-      FAMHAIR[k] = 'base';
-      try { localStorage.setItem('famHair', JSON.stringify(FAMHAIR)); } catch (err) {}
-    }
     FAMPOSE[k] = (FAMPOSE[k] + 1) % 9;
     try { localStorage.setItem('famPose', JSON.stringify(FAMPOSE)); } catch (err) {}
     renderFam();
     renderCloset();
     hop(document.getElementById('fam-' + k));
-    if (famSrc(k) === before) famHint('이 옷은 자세 그림이 아직 없어서 그대로예요');
+    var out = FAMOUT[k] || 'casual', hair = FAMHAIR[k] || 'base';
+    if (out === 'casual' && hair !== 'base' && FAMPOSE[k] !== 0 && !HAIR_COMBO[k + '_hair_' + hair + '_p' + FAMPOSE[k]]) {
+      famHint('이 자세는 헤어 그림이 아직 없어서 기본 머리로 보여요');
+    } else if (famSrc(k) === before) famHint('이 옷은 자세 그림이 아직 없어서 그대로예요');
   }
 
   function preloadFam(){
@@ -1553,7 +1569,7 @@
       var note = document.createElement('p');
       note.id = 'closet-hair-note';
       note.className = 'closet-note';
-      note.textContent = '평상복·기본 자세 기준 헤어와 염색(12색)이에요. 다른 옷이나 자세를 고르면 기본 머리로 돌아와요.';
+      note.textContent = '평상복 자세마다 헤어 그림이 있어요. 아직 없는 자세는 기본 머리로 보이고, 염색(12색)은 기본 자세에서만 적용돼요.';
       grid.parentNode.appendChild(note);
     }
     Array.prototype.forEach.call(document.querySelectorAll('.closet-mode'), function(m){
@@ -2183,6 +2199,7 @@
 
   renderFam();
   loadCombos();
+  loadHairCombos();
   makeSnow();
 
   /* 마지막으로 고른 방을 기억해 두었다가 그 방으로 연다 */
