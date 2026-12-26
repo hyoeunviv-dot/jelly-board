@@ -699,6 +699,19 @@
       .catch(function(){});
   }
 
+  /* 옷 × 헤어 × 자세 조합 그림 목록 (p1~p8). 없는 조합은 옷 × 자세 그림으로 보여 준다 */
+  var OUTFIT_HAIR_POSE_COMBO = {};
+  function loadOutfitHairPoseCombos(){
+    fetch('assets/hair/outfit_hair_pose_combos.json', { cache:'no-store' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(list){
+        OUTFIT_HAIR_POSE_COMBO = {};
+        if (list && list.length) list.forEach(function(n){ OUTFIT_HAIR_POSE_COMBO[n] = 1; });
+        renderFam(); renderRoom();
+      })
+      .catch(function(){});
+  }
+
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
   function midnight(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -794,6 +807,10 @@
     if (i === 0 && out !== 'casual' && hair !== 'base') {
       if (OUTFIT_HAIR_COMBO[k + '_' + out + '_hair_' + hair]) return 'assets/hair/' + k + '_' + out + '_hair_' + hair + '.webp?v=1';
     }
+    if (i !== 0 && out !== 'casual' && hair !== 'base') {
+      var ohpKey = k + '_' + out + '_hair_' + hair + '_p' + i;
+      if (OUTFIT_HAIR_POSE_COMBO[ohpKey]) return 'assets/hair/' + ohpKey + '.webp?v=1';
+    }
     if (out !== 'casual') {
       var vb = (k === 'dad' && out === 'boxing') ? '?v=roka2' : '';
       if (i !== 0 && hasCombo(k, out, i)) return 'assets/v3/' + k + '_' + out + '_p' + i + '.webp' + vb;
@@ -814,6 +831,10 @@
     }
     if (i === 0 && out !== 'casual' && hair !== 'base') {
       if (OUTFIT_HAIR_COMBO[k + '_' + out + '_hair_' + hair]) return 'assets/hair/masks/h_' + k + '_' + out + '_hair_' + hair + '.png?v=1';
+    }
+    if (i !== 0 && out !== 'casual' && hair !== 'base') {
+      var ohpKeyM = k + '_' + out + '_hair_' + hair + '_p' + i;
+      if (OUTFIT_HAIR_POSE_COMBO[ohpKeyM]) return 'assets/hair/masks/ohp_' + ohpKeyM + '.png?v=1';
     }
     if (out !== 'casual') {
       if (i !== 0 && hasCombo(k, out, i)) return 'assets/hair/masks/v3_' + k + '_' + out + '_p' + i + '.png?v=1';
@@ -2244,6 +2265,7 @@
   loadCombos();
   loadHairCombos();
   loadOutfitHairCombos();
+  loadOutfitHairPoseCombos();
   makeSnow();
 
   /* 마지막으로 고른 방을 기억해 두었다가 그 방으로 연다 */
