@@ -419,9 +419,9 @@
     </div>
     <div class="checker" aria-hidden="true"></div>
     <div class="daynav" id="daynav">
-      <button class="dnav" id="prev-day" aria-label="전날 말씀"><span class="ar">‹</span><span id="prev-label">어제</span></button>
-      <button class="dnav now" id="today-day">오늘</button>
-      <button class="dnav" id="next-day" aria-label="다음날 말씀"><span id="next-label">내일</span><span class="ar">›</span></button>
+      <button class="dnav" id="prev-day" aria-label="이전 말씀"><span class="ar">‹</span><span id="prev-label">이전</span></button>
+      <button class="dnav now" id="today-day">말씀</button>
+      <button class="dnav" id="next-day" aria-label="다음 말씀"><span id="next-label">다음</span><span class="ar">›</span></button>
     </div>
   </header>
 
@@ -553,8 +553,81 @@
   ];
 
   var DATA = null, PLAN = null, CURRENT = null, roomIdx = null, poseIdx = null;
-  var dayOffset = 0, MAX_AHEAD = 7;
+  var dayOffset = 0, MAX_AHEAD = 20;
   var SAVED_DAY_KEY = 'jelly_saved_day';
+  var BOOK_SHORT = {
+    '창세기':'창','출애굽기':'출','레위기':'레','민수기':'민','신명기':'신',
+    '여호수아':'수','사사기':'삿','룻기':'룻','사무엘상':'삼상','사무엘하':'삼하',
+    '열왕기상':'왕상','열왕기하':'왕하','역대상':'대상','역대하':'대하','에스라':'스',
+    '느헤미야':'느','에스더':'에','욥기':'욥','시편':'시','잠언':'잠',
+    '전도서':'전','아가':'아','이사야':'사','예레미야':'렘','예레미야애가':'애',
+    '에스겔':'겔','다니엘':'단','호세아':'호','요엘':'욜','아모스':'암',
+    '오바댜':'옵','요나':'욘','미가':'미','나훔':'나','하박국':'합',
+    '스바냐':'습','학개':'학','스가랴':'슥','말라기':'말',
+    '마태복음':'마','마가복음':'막','누가복음':'눅','요한복음':'요','사도행전':'행',
+    '로마서':'롬','고린도전서':'고전','고린도후서':'고후','갈라디아서':'갈','에베소서':'엡',
+    '빌립보서':'빌','골로새서':'골','데살로니가전서':'살전','데살로니가후서':'살후',
+    '디모데전서':'딤전','디모데후서':'딤후','디도서':'딛','빌레몬서':'몬',
+    '히브리서':'히','야고보서':'약','베드로전서':'벧전','베드로후서':'벧후',
+    '요한1서':'요일','요한2서':'요이','요한3서':'요삼','유다서':'유','요한계시록':'계'
+  };
+  var STORY_SPLITS = {
+    '1:1':  [[1,5],[6,31]],
+    '1:11': [[1,9],[10,32]],
+    '1:12': [[1,9],[10,20]],
+    '1:14': [[1,16],[17,24]],
+    '1:18': [[1,15],[16,33]],
+    '1:19': [[1,29],[30,38]],
+    '1:21': [[1,21],[22,34]],
+    '1:24': [[1,27],[28,49],[50,67]]
+  };
+  var CIRCLED = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨'];
+  var UNITS = null;
+  function buildReadingUnits(){
+    if (UNITS) return UNITS;
+    var plan = (PLAN && PLAN.chapters) || [];
+    if (!plan.length) return [];
+    var out = [];
+    for (var i = 0; i < plan.length; i++){
+      var p = plan[i];
+      var key = p.f + ':' + p.c;
+      var sp = STORY_SPLITS[key];
+      if (sp && sp.length > 1) {
+        for (var j = 0; j < sp.length; j++) {
+          out.push({ f:p.f, b:p.b, c:p.c, from:sp[j][0], to:Math.min(sp[j][1], p.n), part:j+1, parts:sp.length });
+        }
+      } else if (p.n > 40) {
+        var chunks = [];
+        for (var s = 1; s <= p.n; s += 25) {
+          chunks.push([s, Math.min(s + 24, p.n)]);
+        }
+        if (chunks.length > 1 && (chunks[chunks.length-1][1] - chunks[chunks.length-1][0] + 1) < 10) {
+          chunks[chunks.length-2][1] = chunks[chunks.length-1][1];
+          chunks.pop();
+        }
+        for (var k = 0; k < chunks.length; k++) {
+          out.push({ f:p.f, b:p.b, c:p.c, from:chunks[k][0], to:chunks[k][1], part:k+1, parts:chunks.length });
+        }
+      } else {
+        out.push({ f:p.f, b:p.b, c:p.c, from:1, to:p.n, part:0, parts:1 });
+      }
+    }
+    UNITS = out;
+    return UNITS;
+  }
+  function entryForDay(day){
+    var units = buildReadingUnits();
+    if (!units.length) return { f:1, b:'창세기', c:1, from:1, to:5, part:1, parts:2 };
+    var idx = Math.max(0, Math.min(day, units.length - 1));
+    return units[idx];
+  }
+  function shortRef(t){
+    if (!t) return '';
+    var ab = BOOK_SHORT[t.b] || t.b;
+    var s = ab + t.c;
+    if (t.parts > 1 && t.part >= 1) s += (CIRCLED[t.part - 1] || ('-' + t.part));
+    return s;
+  }
 
   var ROOMS = [
     {name:'성경방',     bg:1,  jl:60, jb:20.5},
@@ -740,7 +813,8 @@
   }
 
   function lastDay(){
-    return (PLAN && PLAN.chapters) ? PLAN.chapters.length : 1189;
+    var units = buildReadingUnits();
+    return units.length ? units.length - 1 : 1189;
   }
 
   function loadSavedDayOffset(){
@@ -1008,23 +1082,21 @@
 
   function renderNav(){
     var p = document.getElementById('prev-day'), n = document.getElementById('next-day');
-    if (!p || !n) return;
-    document.getElementById('prev-label').textContent = shortDate(slotDateShift(dayOffset - 1));
-    document.getElementById('next-label').textContent = shortDate(slotDateShift(dayOffset + 1));
-    p.classList.toggle('dim', dayNumber() + dayOffset - 1 < 0);
-    n.classList.toggle('dim', dayOffset >= MAX_AHEAD || dayNumber() + dayOffset + 1 > lastDay());
     var t = document.getElementById('today-day');
-    t.textContent = dayOffset === 0 ? '오늘' : '오늘로';
-    t.classList.toggle('now', dayOffset === 0);
+    if (!p || !n || !t) return;
+    var vd = viewDay();
+    var maxD = Math.min(dayNumber() + MAX_AHEAD, lastDay());
+    document.getElementById('prev-label').textContent = vd > 0 ? shortRef(entryForDay(vd - 1)) : '처음';
+    t.textContent = shortRef(entryForDay(vd));
+    t.classList.add('now');
+    document.getElementById('next-label').textContent = vd < maxD ? shortRef(entryForDay(vd + 1)) : '끝';
+    p.classList.toggle('dim', vd <= 0);
+    n.classList.toggle('dim', vd >= maxD);
   }
 
   function renderDate(){
-    var d = slotDateShift(dayOffset);
+    var d = slotDate();
     var txt = (d.getMonth()+1) + '월 ' + d.getDate() + '일 ' + WEEKS[d.getDay()] + '요일';
-    if (dayOffset === -1) txt += ' · 어제';
-    else if (dayOffset === 1) txt += ' · 내일';
-    else if (dayOffset < 0) txt += ' · ' + (-dayOffset) + '일 전';
-    else if (dayOffset > 0) txt += ' · ' + dayOffset + '일 뒤';
     document.getElementById('date').textContent = txt;
     renderNav();
   }
@@ -1032,22 +1104,14 @@
   function renderStory(keepRoom){
     if (!DATA) return;
     var day = viewDay();
-    var plan = (PLAN && PLAN.chapters) || [];
-    var t;
-    if (day <= 0) t = { f:1, b:'창세기', c:1, from:1, to:5 };
-    else if (day === 1) t = { f:1, b:'창세기', c:1, from:6, to:31 };
-    else {
-      var p = plan[Math.min(day - 1, plan.length - 1)];
-      if (!p) return;
-      t = { f:p.f, b:p.b, c:p.c, from:1, to:p.n };
-    }
-    var partial = (t.from > 1 || (plan.length && (function(){
-      var p = plan[Math.min(Math.max(day - 1, 0), plan.length - 1)];
-      return p && p.n !== t.to;
-    })()));
-    CURRENT = { title: t.b + ' ' + t.c + '장', ref: t.b + ' ' + t.c + ':' + t.from + '-' + t.to, verses: [] };
+    var t = entryForDay(day);
+    if (!t) return;
+    var titleTxt = t.b + ' ' + t.c + '장';
+    if (t.parts > 1 && t.part >= 1) titleTxt += ' (' + t.part + '/' + t.parts + ')';
+    CURRENT = { title: titleTxt, ref: t.b + ' ' + t.c + ':' + t.from + '-' + t.to, verses: [] };
     document.getElementById('title').textContent = CURRENT.title;
     document.getElementById('ref').textContent = CURRENT.ref;
+    renderNav();
 
     loadBook(t.f, function(book){
       var chapter = book.chapters[t.c - 1] || [];
@@ -1086,7 +1150,7 @@
   var NOTES = {};
   function loadNotes(f, cb){
     if (NOTES[f] !== undefined) { cb(); return; }
-    fetch('data/notes/' + (f < 10 ? '0' + f : f) + '.json', { cache:'force-cache' })
+    fetch('data/notes/' + (f < 10 ? '0' + f : f) + '.json?v=notes2', { cache:'no-cache' })
       .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function(d){ NOTES[f] = d || {}; cb(); })
       .catch(function(){ NOTES[f] = {}; cb(); });
