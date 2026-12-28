@@ -78,8 +78,8 @@
     letter-spacing:-.2px;margin:0 0 7px;line-height:1.5;color:var(--ink)}
   .ref{font-size:10.5px;color:var(--red);letter-spacing:.2em;margin:0 0 16px;font-weight:700}
   .verses{text-align:left;font-family:var(--font-ui);font-size:16.5px;
-          line-height:2.0;color:var(--ink);letter-spacing:-.1px;word-break:keep-all}
-  .verses p{margin:0 0 6px;padding-left:22px;text-indent:-22px}
+          line-height:1.58;color:var(--ink);letter-spacing:-.1px;word-break:keep-all}
+  .verses p{margin:0 0 3px;padding-left:22px;text-indent:-22px}
   .verses .n{display:inline-block;width:22px;text-indent:0;font-family:-apple-system,sans-serif;
              font-size:10.5px;color:var(--red);vertical-align:2px;letter-spacing:0}
   .copy{margin:20px auto 2px;display:block;background:var(--red);border:1.5px solid var(--red);
@@ -107,6 +107,8 @@
   .notes h3{margin:0 0 2px;font-size:10.5px;color:var(--red);letter-spacing:.12em;font-weight:700}
   .notes p{margin:0;font-size:13.5px;line-height:1.85;color:var(--ink-soft);
            letter-spacing:-.1px;word-break:keep-all}
+  .notes .nsrc{display:block;margin-top:4px;font-size:10.5px;line-height:1.45;
+               color:var(--muted);letter-spacing:-.05px;word-break:keep-all}
 
   .prayer{margin-top:16px;padding:18px;border-radius:18px;position:relative;overflow:hidden;
           background:var(--red);color:#FFF8F1;box-shadow:0 8px 18px rgba(150,40,32,.16)}
@@ -1183,6 +1185,18 @@
       var p = document.createElement('p');
       p.textContent = note.t;
       li.appendChild(h); li.appendChild(p);
+      var srcText = note.src || '';
+      if (!srcText && note.h === '시대 배경') {
+        srcText = '출처: 성경 본문 및 고대 근동 역사 배경 정리';
+      } else if (!srcText && note.h === '원어') {
+        srcText = '출처: 히브리어 원문(마소라 본문) 어근·통용 사전 뜻풀이 정리';
+      }
+      if (srcText) {
+        var s = document.createElement('span');
+        s.className = 'nsrc';
+        s.textContent = srcText;
+        li.appendChild(s);
+      }
       ul.appendChild(li);
     });
     var box = document.getElementById('prayer-box');
