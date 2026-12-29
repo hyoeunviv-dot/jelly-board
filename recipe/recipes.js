@@ -806,5 +806,24 @@ window.DEFAULT_RECIPES = [
     ],
     memo: '',
     fav: false
+  },
+  {
+    id: 'maesaengi-jeon',
+    t: '매생이전',
+    desc: '',
+    cat: 'side',
+    time: '',
+    sauce: [],
+    ings: [
+      '매생이 350g',
+      '부침가루 2컵',
+      '물 1.5컵',
+      '맛소금 1/3스푼',
+      '전분가루 1/3컵',
+      '청양고추 1개(10g)'
+    ],
+    steps: [],
+    memo: '계량\n1스푼 = 10ml = 밥수저\n1컵 = 180ml = 종이컵',
+    fav: false
   }
 ];
