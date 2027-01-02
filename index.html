@@ -267,6 +267,13 @@
   .closet-item span{font-size:10.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .closet-item.on{border-color:var(--red);box-shadow:inset 0 0 0 2px #F4DAD6}
   .closet-item.on span{color:var(--red-deep);font-weight:700}
+  /* 💇 헤어 탭 전용: 얼굴·머리 클로즈업 썸네일 (👗 옷 탭은 위 76px 전신 그대로) */
+  .closet-thumb{position:relative;width:100%;height:110px;overflow:hidden;border-radius:10px}
+  .closet-item .closet-thumb img{position:absolute;left:50%;top:1px;width:auto;height:auto;max-width:none;object-fit:initial;transform:translateX(-50%)}
+  .closet-thumb[data-who="dad"] img{height:236px}
+  .closet-thumb[data-who="mom"] img{height:280px}
+  .closet-thumb[data-who="baby"] img{height:252px;transform:translateX(calc(-50% + 10px))}
+  .closet-thumb[data-who="jesus"] img{height:280px;transform:translateX(calc(-50% - 11px));clip-path:inset(0 0 0 27%)}
 
   /* 말씀 모음 */
   .themes{margin-top:16px}
@@ -1643,7 +1650,15 @@
       else im.src = baseSrc;
       im.alt = o[1]; im.loading = 'lazy';
       var sp = document.createElement('span'); sp.textContent = o[1];
-      d.appendChild(im); d.appendChild(sp);
+      if (closetMode === 'hair') {
+        var th = document.createElement('div');
+        th.className = 'closet-thumb';
+        th.setAttribute('data-who', closetWho);
+        th.appendChild(im);
+        d.appendChild(th); d.appendChild(sp);
+      } else {
+        d.appendChild(im); d.appendChild(sp);
+      }
       d.addEventListener('click', function(){
         if (closetMode === 'hair') {
           if (isJesus) {
