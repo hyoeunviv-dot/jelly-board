@@ -132,6 +132,7 @@
                   transition:opacity .22s ease}
   .jesus{position:absolute;left:60%;bottom:20.5%;height:38%;width:auto;z-index:2;
     transform:translateX(-50%);cursor:pointer;transition:opacity .2s ease;touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-user-drag:none;-webkit-touch-callout:none;
     filter:drop-shadow(0 3px 4px rgba(90,60,30,.22));
     animation:jesusBob 5.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
   @keyframes jesusBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-2.5px)}}
@@ -139,7 +140,7 @@
     transform:translateX(-50%);cursor:grab;touch-action:none;-webkit-user-drag:none;
     filter:drop-shadow(0 3px 4px rgba(50,35,20,.28));
     transition:opacity .25s ease;animation:famSway 6s ease-in-out infinite;
-    -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+    -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   .fam.mom{left:13%;height:27%;animation-duration:6.8s;animation-delay:.6s}
   .fam.baby{left:37%;height:18%;animation-duration:4.6s;animation-delay:.2s}
   .fam.hidden{opacity:0;pointer-events:none}
@@ -167,11 +168,11 @@
     padding:4px 3px;box-shadow:0 3px 10px rgba(150,40,32,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   .size-who{border:0;background:var(--red);color:#FFF8F1;font-family:inherit;font-size:8.5px;
     font-weight:700;border-radius:999px;padding:3px 5px;line-height:1.1;cursor:pointer;
-    white-space:nowrap;-webkit-tap-highlight-color:transparent}
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .size-btn{width:24px;height:24px;padding:0;border:1px solid var(--red-line);border-radius:50%;
     background:#FFFBF4;color:var(--red-deep);font-family:inherit;font-size:15px;font-weight:700;
     line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
-    -webkit-tap-highlight-color:transparent}
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .size-btn:active{background:#FBE9E5;transform:scale(.93)}
   .snow .flake{position:absolute;top:-8%;border-radius:50%;background:rgba(255,255,255,.95);
     box-shadow:0 0 6px rgba(255,255,255,.55);
@@ -440,7 +441,7 @@
         <span class="room-tag">TODAY'S ROOM</span>
         <div class="room-frame" id="room-frame">
         <img src="assets/bg1.jpg?v=6" alt="성경을 펼친 책상이 있는 방" id="room-img">
-        <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기">
+        <img class="jesus" id="jesus-img" src="assets/jc1.png" alt="예수님" role="button" aria-label="예수님 자세 바꾸기" draggable="false">
         <img class="fam dad hidden" id="fam-dad" src="assets/fam_dad_1.png" alt="아빠" draggable="false">
         <img class="fam mom hidden" id="fam-mom" src="assets/fam_mom_1.png?v=sbob1" alt="엄마" draggable="false">
         <img class="fam baby hidden" id="fam-baby" src="assets/fam_baby_1.png" alt="아기" draggable="false">
@@ -714,6 +715,12 @@
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
     el.addEventListener('pointerleave', up);
+  }
+  /* 캐릭터를 잡고 있는 동안에는 페이지가 스크롤되지 않게 막는다 (iOS Safari·WebView 포함) */
+  function blockDragScroll(el){
+    if (!el) return;
+    el.addEventListener('touchstart', function(e){ e.preventDefault(); }, { passive:false });
+    el.addEventListener('touchmove', function(e){ e.preventDefault(); }, { passive:false });
   }
   var FAMPOSE = {dad:0, mom:0, baby:0};
   var FAMOUT = {dad:'casual', mom:'casual', baby:'casual'};
@@ -1356,6 +1363,7 @@
     var frame = document.getElementById('room-frame');
     if (!el || !frame) return;
     var grab = null, moved = false, start = null;
+    blockDragScroll(el);
     el.addEventListener('pointerdown', function(e){
       if (el.__pinch) return;
       var fr = frame.getBoundingClientRect();
@@ -1363,7 +1371,8 @@
       grab = { dx: e.clientX - (er.left + er.width / 2), dy: e.clientY - er.bottom, fr: fr };
       moved = false; start = [e.clientX, e.clientY]; el.__moved = false;
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    });
+      e.preventDefault();
+    }, { passive:false });
     el.addEventListener('pointermove', function(e){
       if (!grab || el.__pinch) return;
       if (start && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 5) { moved = true; el.__moved = true; }
@@ -1376,13 +1385,18 @@
       el.style.left = l.toFixed(1) + '%';
       el.style.bottom = b.toFixed(1) + '%';
       e.preventDefault();
-    });
-    function end(){
+    }, { passive:false });
+    function end(e){
       if (!grab) return;
-      grab = null;
-      if (moved) {
+      var wasMoved = moved;
+      grab = null; moved = false;
+      if (wasMoved) {
         jesusPos = { l: parseFloat(el.style.left), b: parseFloat(el.style.bottom) };
         try { localStorage.setItem('jesusPos', JSON.stringify(jesusPos)); } catch (err) {}
+      } else if (e && e.type === 'pointerup' && !el.__pinch && Date.now() - (el.__pz || 0) > 350) {
+        /* touchstart를 막으면 click이 안 올 수 있어서 톡 누르기는 pointerup에서 직접 처리한다 */
+        el.__pz = Date.now();
+        changePose(e.clientX, e.clientY);
       }
     }
     el.addEventListener('pointerup', end);
@@ -1441,6 +1455,7 @@
       var el = document.getElementById('fam-' + f[0]);
       if (!el) return;
       var grab = null, moved = false, start = null, frame = document.getElementById('room-frame');
+      blockDragScroll(el);
       el.addEventListener('pointerdown', function(e){
         if (el.__pinch) return;
         var fr = frame.getBoundingClientRect();
@@ -1451,7 +1466,7 @@
         frame.classList.add('calm');
         try { el.setPointerCapture(e.pointerId); } catch (err) {}
         e.preventDefault();
-      });
+      }, { passive:false });
       el.addEventListener('pointermove', function(e){
         if (!grab || el.__pinch) return;
         if (start && Math.abs(e.clientX - start[0]) + Math.abs(e.clientY - start[1]) > 5) moved = true;
@@ -1462,7 +1477,8 @@
         b = Math.max(0, Math.min(72, b));
         el.style.left = l.toFixed(1) + '%';
         el.style.bottom = b.toFixed(1) + '%';
-      });
+        e.preventDefault();
+      }, { passive:false });
       function end(){
         if (!grab) return;
         var wasMoved = moved;
